@@ -1,6 +1,6 @@
 # Template file for 'librewolf'
 pkgname=librewolf
-version=162
+version=162.0
 revision=1
 _rev=1
 wrksrc=${pkgname}-${version}-${_rev}
