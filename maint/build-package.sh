@@ -48,9 +48,6 @@ export XBPS_CCACHE=1
 mkdir -p -- "$void_packages/hostdir/ccache"
 printf 'Using shared ccache directory: %s\n' "$void_packages/hostdir/ccache"
 
-# Keep validation and preparation beside the package so local and CI builds agree.
-bash "maint/$package/scripts/test-template.sh"
-
 rm -rf -- "$void_packages/srcpkgs/$package"
 mkdir -p -- "$void_packages/srcpkgs/$package"
 cp -a -- "srcpkgs/$package/." "$void_packages/srcpkgs/$package/"

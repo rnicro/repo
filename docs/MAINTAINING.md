@@ -1,6 +1,6 @@
 # Maintaining packages
 
-This repository is the source of truth for all ten package recipes. It contains each XBPS template, patch, configuration file, package-specific test, and source-preparation helper. **A build does not clone or read any other `rnicro` package repository.** The required external build inputs remain the upstream Void `void-packages` tree and the source archives specified by each package.
+This repository is the source of truth for all ten package recipes. It contains each XBPS template, patch, configuration file, and source-preparation helper. Focused tests cover source preparation and patch behavior where needed. **A build does not clone or read any other `rnicro` package repository.** The required external build inputs remain the upstream Void `void-packages` tree and the source archives specified by each package.
 
 The build still uses the upstream [Void `void-packages` tree](https://github.com/void-linux/void-packages) for `xbps-src`, common build helpers and dependency templates. Each application source is fetched from the official upstream URL recorded in its local package template.
 
@@ -27,14 +27,14 @@ The host must have the normal tools required by `xbps-src` and a working `xbps-i
 2. Update the source version, source URL and SHA-256 together in `srcpkgs/<package>/template`. For Velotype, also update its pinned commit. For LibreWolf, update its source revision.
 3. Download the official archive independently and verify its SHA-256. Never replace a checksum with a value calculated from an unverified or moving download.
 4. Set `revision=1` for a new upstream version. Increment the existing revision when packaging-only changes affect the output for the same upstream version.
-5. Review patches, build dependencies, target flags and package-specific tests.
-6. Run `bash maint/<package>/scripts/test-template.sh`, any focused tests under that package's `maint/` directory, and a complete build with `bash maint/build-package.sh <package> ../void-packages`.
+5. Review patches, build dependencies, target flags and package-specific source/patch helpers.
+6. Run any focused source-preparation or patch tests under that package's `maint/` directory, then build with `bash maint/build-package.sh <package> ../void-packages`.
 
 The recipes target only Void's `x86_64-musl` platform. Manual builds and releases use this target, and package artifacts use the `.x86_64-musl.xbps` suffix. Where `-march=skylake` is set, the result requires an Intel Skylake-compatible or newer CPU. Do not replace target flags with `-march=native`: GitHub's build runner is not the target laptop. C/C++ templates inherit Void's baseline build flags and add `-march=skylake -mtune=skylake -fno-plt`; dwl uses upstream version 0.9; Meson packages enable LTO where supported. Tofi additionally uses `-Os` because its small launcher prioritizes executable size. LibreWolf keeps its default LTO build with optional PGO, Velotype uses Rust release optimization with `target-cpu=skylake`, and the kernel uses its normal optimized kernel build with target-specific `KCFLAGS`.
 
 ## GitHub Actions and caches
 
-`.github/workflows/build.yml` is the only Actions workflow. It validates local templates, prepares binary dependency caches, builds the selected `x86_64-musl` packages, and publishes their artifacts. Validation does not clone Void or install xbps tools because its checks are local. Manual dispatch selects one package or all packages; selecting package `none` runs validation only. The preparation job refreshes the musl binary dependency cache before package builds. Successful manual builds publish the compiled `.xbps` files as public GitHub Release pre-releases.
+`.github/workflows/build.yml` is the only Actions workflow. It checks maintenance scripts and package-specific source-preparation helpers, prepares binary dependency caches, builds the selected `x86_64-musl` packages, and publishes their artifacts. Repository checks do not clone Void or install xbps tools. Package templates are consumed directly by `xbps-src` during the actual build, which reports recipe or build errors. Manual dispatch selects one package or all packages; selecting package `none` runs repository checks only. The preparation job refreshes the musl binary dependency cache before package builds. Successful manual builds publish the compiled `.xbps` files as public GitHub Release pre-releases.
 
 The workflow maintains these caches:
 
@@ -54,7 +54,7 @@ GitHub Actions caches are an optimization, not a build input. Deleting a cache m
 
 - Keep package-specific commands and flags in the package template or its helper.
 - Keep dispatch, validation, the package matrix, caching, building and publication in `.github/workflows/build.yml`.
-- Keep package-specific tests close to their package under `maint/<package>/scripts/`.
+- Keep focused source-preparation and patch tests close to their package under `maint/<package>/scripts/`.
 - Change the shared build helper and this document together if build steps or cache paths move.
 
 ## Check binary build dependencies

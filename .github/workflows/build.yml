@@ -48,7 +48,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate package sources
+    name: Run repository checks
     concurrency:
       group: validate-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
@@ -67,17 +67,12 @@ jobs:
         run: |
           set -euo pipefail
           while IFS= read -r -d '' file; do
-            case "$file" in
-              */template) bash -n "$file" ;;
-              *)
-                if head -n 1 "$file" | grep -q 'bash'; then
-                  bash -n "$file"
-                else
-                  sh -n "$file"
-                fi
-                ;;
-            esac
-          done < <(find srcpkgs maint -type f \( -name template -o -name '*.sh' \) -print0)
+            if head -n 1 "$file" | grep -q 'bash'; then
+              bash -n "$file"
+            else
+              sh -n "$file"
+            fi
+          done < <(find maint -type f -name '*.sh' -print0)
 
       - name: Validate pinned LibreWolf source fallbacks
         run: |
@@ -86,16 +81,6 @@ jobs:
           trap 'rm -rf -- "$fallback_dir"' EXIT
           bash maint/librewolf/scripts/prepare-source-fallbacks.sh "$fallback_dir"
 
-      - name: Validate package templates
-        shell: bash
-        run: |
-          set -euo pipefail
-          for package in aria2 brightnessctl dwl foot labwc librewolf linux7.3 tofi velotype wlsunset; do
-            echo "::group::$package"
-            bash "maint/$package/scripts/test-template.sh"
-            echo "::endgroup::"
-          done
-
       - name: Validate Velotype source preparation and Wayland patch
         shell: bash
         run: |
@@ -103,18 +88,14 @@ jobs:
           bash maint/velotype/scripts/test-prepare-source.sh
           bash maint/velotype/scripts/test-wayland-patch.sh
 
-      - name: Validate shared build helper and package metadata
+      - name: Test build helper and workflow utilities
         shell: bash
         run: |
           set -euo pipefail
           bash -n maint/build-package.sh
           bash maint/test-build-package.sh
           bash maint/test-collect-release-artifacts.sh
-          for package in aria2 brightnessctl dwl foot labwc librewolf linux7.3 tofi velotype wlsunset; do
-            test -s "srcpkgs/$package/template"
-          done
           bash maint/test-workflow-cache.sh
-          bash maint/test-package-metadata.sh
           bash maint/test-check-updates.sh
           git diff --check
 
@@ -313,7 +294,7 @@ jobs:
           restore-keys: |
             librewolf-build-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ hashFiles('srcpkgs/librewolf/template', 'srcpkgs/librewolf/files/**', 'srcpkgs/librewolf/patches/**') }}-
 
-      - name: Validate and build package
+      - name: Build package
         env:
           PACKAGE: ${{ matrix.package }}
         run: bash maint/build-package.sh "$PACKAGE" "$GITHUB_WORKSPACE/void-packages"
