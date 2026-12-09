@@ -17,8 +17,8 @@ distfiles=$(sed -n 's/^distfiles="//p' "$template" | sed 's/"$//')
   echo "expected pkgname=librewolf" >&2
   exit 1
 }
-[ "$version" = "161.0.1" ] || {
-  echo "expected LibreWolf version 161.0.1" >&2
+[ "$version" = "162" ] || {
+  echo "expected LibreWolf version 162" >&2
   exit 1
 }
 [ "$revision" = "1" ] || {
@@ -29,7 +29,7 @@ distfiles=$(sed -n 's/^distfiles="//p' "$template" | sed 's/"$//')
   echo "expected source archive revision 1" >&2
   exit 1
 }
-[ "$checksum" = "2100e25450eac88c9bd80ac5ef70fd565ecca2f7b43bd8daea81c89cf5bbeb27" ] || {
+[ "$checksum" = "a19a267b051e6f249454f95ef4d674e2a37d63656fe31a34f1cad66de8aa9834" ] || {
   echo "unexpected LibreWolf source checksum" >&2
   exit 1
 }
