@@ -8,7 +8,7 @@ trap 'rm -rf -- "$tmp"' EXIT
 downloads="$tmp/downloads"
 assets="$tmp/assets"
 output="$tmp/github-output"
-mkdir -p "$downloads/first-artifact" "$downloads/second-artifact" "$downloads/dwl-artifact"
+mkdir -p "$downloads/first-artifact" "$downloads/second-artifact" "$downloads/dwl-artifact" "$downloads/noctalia-artifact"
 : > "$output"
 
 # Collect a package from an artifact directory whose name is not significant.
@@ -52,4 +52,17 @@ grep -Fxq 'built_packages=dwl' "$output"
 grep -Fxq 'missing_packages=' "$output"
 [[ -s "$assets/dwl-0.9_1.x86_64-musl.xbps" ]]
 
+
+# Noctalia must be accepted by the collector when selected for publishing.
+printf 'mock Noctalia shell\n' > "$downloads/noctalia-artifact/noctalia-5.7.0_1.x86_64-musl.xbps"
+: > "$output"
+PACKAGE_SELECTION=noctalia \
+DOWNLOAD_DIR="$downloads" \
+ASSET_DIR="$assets" \
+GITHUB_OUTPUT="$output" \
+  bash "$repo_root/maint/collect-release-artifacts.sh"
+
+grep -Fxq 'built_packages=noctalia' "$output"
+grep -Fxq 'missing_packages=' "$output"
+[[ -s "$assets/noctalia-5.7.0_1.x86_64-musl.xbps" ]]
 echo "musl release artifact classification and subpackage collection tests passed"
