@@ -13,6 +13,7 @@ Custom XBPS source packages for Void Linux `x86_64-musl`.
 | [labwc](srcpkgs/labwc/) | Wayland stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
+| [noctalia](srcpkgs/noctalia/) | Wayland desktop shell |
 | [tofi](srcpkgs/tofi/) | Wayland application launcher |
 | [velotype](srcpkgs/velotype/) | Native Markdown editor |
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |

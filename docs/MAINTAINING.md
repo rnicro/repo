@@ -1,6 +1,6 @@
 # Maintaining packages
 
-This repository is the source of truth for all ten package recipes. It contains each XBPS template, patch, configuration file, and source-preparation helper. Focused tests cover source preparation and patch behavior where needed. **A build does not clone or read any other `rnicro` package repository.** The required external build inputs remain the upstream Void `void-packages` tree and the source archives specified by each package.
+This repository is the source of truth for all eleven package recipes. It contains each XBPS template, patch, configuration file, and source-preparation helper. Focused tests cover source preparation and patch behavior where needed. **A build does not clone or read any other `rnicro` package repository.** The required external build inputs remain the upstream Void `void-packages` tree and the source archives specified by each package.
 
 The build still uses the upstream [Void `void-packages` tree](https://github.com/void-linux/void-packages) for `xbps-src`, common build helpers and dependency templates. Each application source is fetched from the official upstream URL recorded in its local package template.
 
@@ -17,7 +17,7 @@ XBPS_TARGET_ARCH=x86_64-musl bash maint/build-package.sh tofi ../void-packages
 
 ```
 
-Replace `tofi` with `aria2`, `brightnessctl`, `dwl`, `foot`, `labwc`, `librewolf`, `linux7.3`, `velotype` or `wlsunset`. Void's target is `x86_64-musl`. The helper validates the package, overlays its complete local directory into Void's `srcpkgs/`, prepares pinned source inputs, and copies the resulting musl package files into `dist/`.
+Replace `tofi` with `aria2`, `brightnessctl`, `dwl`, `foot`, `labwc`, `librewolf`, `linux7.3`, `noctalia`, `velotype` or `wlsunset`. Void's target is `x86_64-musl`. The helper validates the package, overlays its complete local directory into Void's `srcpkgs/`, prepares pinned source inputs, and copies the resulting musl package files into `dist/`.
 
 The host must have the normal tools required by `xbps-src` and a working `xbps-install`. GitHub Actions installs Void's static xbps tools automatically. For other host/target combinations, follow Void's current `xbps-src` cross-build guidance.
 
@@ -59,7 +59,7 @@ GitHub Actions caches are an optimization, not a build input. Deleting a cache m
 
 ## Check binary build dependencies
 
-The dependency-cache check is intentionally separate from upstream source-version discovery. This repository does not automatically run xbps-src update-check for its own packages (aria2, brightnessctl, dwl, foot, labwc, LibreWolf, linux7.3, tofi, Velotype or wlsunset). Update those templates deliberately by reviewing upstream releases and verifying source checksums.
+The dependency-cache check is intentionally separate from upstream source-version discovery. This repository does not automatically run xbps-src update-check for its own packages (aria2, brightnessctl, dwl, foot, labwc, LibreWolf, linux7.3, Noctalia, tofi, Velotype or wlsunset). Update those templates deliberately by reviewing upstream releases and verifying source checksums.
 
 The cache checker runs xbps-src binary-bootstrap if required, asks xbps-src show-var for the target masterdir and host cache, refreshes only that build root's repositories with xbps-install -Sy, and previews available binary dependency upgrades with xbps-install -un. This includes toolchain/build dependencies such as GCC; it does not update the host operating system or install upgrades into the build root.
 

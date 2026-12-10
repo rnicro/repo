@@ -28,6 +28,7 @@ The target system has a mechanical SATA HDD and an ext4 root partition, as confi
   touchscreen and touchpad drivers remain enabled.
 - **labwc** is the Wayland compositor. Its template explicitly disables
   Xwayland and does not install an Xwayland server dependency.
+- **noctalia** is the desktop shell running on top of labwc, with PipeWire/WirePlumber integration.
 - **foot** is the lightweight Wayland terminal emulator; **tofi** is the application
   launcher; **wlsunset** is a Wayland colour-temperature utility; **brightnessctl** controls kernel-exposed
   backlight devices.
@@ -81,7 +82,7 @@ For persistence with Void's runit init, add `sysctl --system` to the existing `/
 
 ## Wayland session startup
 
-Copy `examples/labwc/autostart` to `~/.config/labwc/autostart` and make it executable if PipeWire is not already started by another session autostart mechanism. Start labwc with a user D-Bus session and a valid `XDG_RUNTIME_DIR`.
+Copy `examples/labwc/autostart` to `~/.config/labwc/autostart` and make it executable. It starts PipeWire and Noctalia; use it only if neither is already started by another session autostart mechanism. Start labwc with a user D-Bus session and a valid `XDG_RUNTIME_DIR`.
 
 ## PipeWire session setup
 
@@ -119,7 +120,7 @@ utilities as needed:
 
 ```sh
 sudo xbps-install -S linux7.3 linux7.3-headers linux-firmware \
-  linux-firmware-intel labwc foot tofi librewolf brightnessctl \
+  linux-firmware-intel labwc noctalia foot tofi librewolf brightnessctl \
   wlsunset aria2 velotype pipewire zramen
 ```
 
