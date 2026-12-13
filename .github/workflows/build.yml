@@ -255,7 +255,7 @@ jobs:
 
       # Git-pinned packages fetch their exact commit directly; they do not use this archive cache.
       - name: Restore package source cache
-        if: ${{ !contains(fromJSON('[\"shoin\",\"scribe\",\"manuscript\",\"wawa\"]'), matrix.package) }}
+        if: ${{ !contains(fromJSON('["shoin","scribe","manuscript","wawa"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/sources
