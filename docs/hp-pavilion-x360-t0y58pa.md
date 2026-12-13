@@ -1,21 +1,20 @@
 # HP Pavilion x360 T0Y58PA: Wayland and PipeWire profile
 
 This profile uses the supplied `lshw.txt` inventory for the HP Pavilion x360
-Convertible T0Y58PA#ACJ. It describes the repository's intended target; it is
-not a claim that the packages have already been tested on the physical laptop.
+Convertible T0Y58PA#ACJ. It describes the repository's intended target.
 
 ## Hardware identified
 
 | Component | Detected device | Software implication |
 | --- | --- | --- |
 | CPU | Intel Core i3-6100U, 2.30 GHz (Skylake) | Build target is `x86_64-musl` with Skylake compiler tuning |
-| Memory | 4 GiB DDR3-1600 | Keep browser process and cache use modest |
+| Memory | 4 GiB DDR3-1600 | Keep process and cache use modest |
 | Graphics | Intel HD Graphics 520 (Skylake GT2) | Kernel `i915` DRM driver and Mesa userspace |
 | Wi-Fi | Intel Wireless 3165 | Kernel `iwlwifi` / `iwlmvm` modules and firmware |
 | Ethernet | Realtek RTL810xE | Kernel `r8169` module |
 | Card reader | Realtek RTS522A | Realtek PCI/MMC kernel support |
 | Audio | Sunrise Point-LP HD Audio | Kernel HDA/ALSA path; PipeWire handles userspace routing |
-| Touch | ELAN touchscreen and stylus | HID multitouch and ELAN kernel support |
+| Touch | ELAN touchscreen and stylus | HID multitouch and ELAN kernel support; don't use it |
 | Pointer | Synaptics PS/2 touchpad | PS/2 Synaptics driver |
 | Platform | HP WMI, Intel virtual buttons and lid switch | HP/platform input and sensor support |
 
