@@ -19,8 +19,8 @@ checksum=dd55347b509af786f133def64f3a86f1db258b5e196de80e53d62827bdcc37bc
 archs="x86_64-musl"
 lib32disabled=yes
 
-# Build for Intel Skylake (including the Core i3-6100U), not the CI host CPU.
-CFLAGS+=" -Os -march=skylake -mtune=skylake -fno-plt"
+# Meson's -Doptimization=s selects size optimization; these flags set the target CPU.
+CFLAGS+=" -march=skylake -fno-plt"
 
 # Void's tofi recipe requires the separate fts implementation on musl.
 if [ "$XBPS_TARGET_LIBC" = musl ]; then
