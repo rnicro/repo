@@ -28,8 +28,8 @@ archs="x86_64-musl"
 lib32disabled=yes
 
 # Meson selects the release optimization level; these flags set the target CPU.
-CFLAGS+=" -march=skylake -mtune=skylake"
-CXXFLAGS+=" -march=skylake -mtune=skylake"
+CFLAGS+=" -march=skylake"
+CXXFLAGS+=" -march=skylake"
 
 make_check=no
 

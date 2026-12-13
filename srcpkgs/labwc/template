@@ -27,7 +27,7 @@ archs="x86_64-musl"
 lib32disabled=yes
 
 # Build for the laptop CPU rather than the CI runner.
-CFLAGS+=" -march=skylake -mtune=skylake"
+CFLAGS+=" -march=skylake"
 
 post_install() {
 	vlicense LICENSE

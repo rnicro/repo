@@ -128,7 +128,7 @@ do_build() {
 		riscv64*) _args="Image modules dtbs"; arch=riscv;;
 	esac
 	export LDFLAGS=
-	export KCFLAGS="-march=skylake -mtune=skylake -ffile-prefix-map=$wrksrc=."
+	export KCFLAGS="-march=skylake -ffile-prefix-map=$wrksrc=."
 	make ARCH=$arch ${_cross} ${makejobs} prepare
 	make ARCH=$arch ${_cross} ${makejobs} ${_args}
 }

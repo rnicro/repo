@@ -20,7 +20,7 @@ archs="x86_64-musl"
 lib32disabled=yes
 
 # Meson's -Doptimization=s selects size optimization; these flags set the target CPU.
-CFLAGS+=" -march=skylake -mtune=skylake -fno-plt"
+CFLAGS+=" -march=skylake -fno-plt"
 
 # Void's tofi recipe requires the separate fts implementation on musl.
 if [ "$XBPS_TARGET_LIBC" = musl ]; then
