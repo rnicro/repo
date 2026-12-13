@@ -12,7 +12,7 @@ makedepends="fontconfig-devel freetype-devel openssl-devel
  libxkbcommon-devel wayland-devel
  MesaLib-devel libglvnd-devel vulkan-loader-devel"
 short_desc="Native Markdown editor built with Rust and GPUI"
-maintainer="Azuuuuure222"
+maintainer="rnicro <nocontact@nomail.org>"
 license="Apache-2.0"
 homepage="https://github.com/manyougz/velotype"
 distfiles="${homepage}/archive/${_commit}.tar.gz"
