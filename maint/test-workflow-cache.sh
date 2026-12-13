@@ -53,6 +53,7 @@ require_line 'void-packages/hostdir/binpkgs'
 require_line 'void-packages/hostdir/ccache'
 require_line 'name: ${{ matrix.package }}-musl'
 require_line 'path: dist/*.xbps'
+require_line "if: ${{ !contains(fromJSON('[\"shoin\",\"scribe\",\"manuscript\",\"wawa\"]'), matrix.package) }}"
 require_line 'run: bash maint/build-package.sh "$PACKAGE" "$GITHUB_WORKSPACE/void-packages"'
 require_line 'Target: x86_64-musl'
 require_line 'PACKAGE_SELECTION: ${{ inputs.package }}'
