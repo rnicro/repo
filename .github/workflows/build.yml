@@ -1,15 +1,6 @@
 name: Build Void packages
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "srcpkgs/**"
-      - "maint/**"
-  pull_request:
-    paths:
-      - "srcpkgs/**"
-      - "maint/**"
   workflow_dispatch:
     inputs:
       package:
