@@ -9,8 +9,8 @@ short_desc="Dynamic window manager for Wayland"
 maintainer="rnicro <nocontact@nomail.org>"
 license="GPL-3.0-or-later, MIT, CC0-1.0"
 homepage="https://github.com/rnicro/dwl"
-distfiles="https://github.com/rnicro/dwl/raw/refs/heads/main/dwl.tar"
-checksum=75066d97f97a6d85dd059aa820050eed5e08f2d113c4c2c0a3f699c948398744
+distfiles="https://github.com/rnicro/dwl/archive/refs/tags/0.9_1.tar.gz"
+checksum=c6cba0fb38f3db06087e9b78c1a5b0ba96f3df7d8d677388ff816f448cc4feba
 
 archs="x86_64-musl"
 lib32disabled=yes
