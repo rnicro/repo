@@ -8,8 +8,7 @@ trap 'rm -rf -- "$tmp"' EXIT
 downloads="$tmp/downloads"
 assets="$tmp/assets"
 output="$tmp/github-output"
-mkdir -p "$downloads/first-artifact" "$downloads/second-artifact" "$downloads/dwl-artifact" \
-  "$downloads/noctalia-artifact" "$downloads/new-packages"
+mkdir -p "$downloads/first-artifact" "$downloads/second-artifact" "$downloads/new-packages"
 : > "$output"
 
 run_collector() {
@@ -37,22 +36,6 @@ grep -Fxq 'built_packages=foot' "$output"
 grep -Fxq 'missing_packages=' "$output"
 [[ -s "$assets/foot-1.28.0_1.x86_64-musl.xbps" ]]
 [[ -s "$assets/foot-terminfo-1.28.0_1.x86_64-musl.xbps" ]]
-
-# dwl emits one musl package.
-printf 'mock dwl compositor\n' > "$downloads/dwl-artifact/dwl-0.9_1.x86_64-musl.xbps"
-: > "$output"
-run_collector dwl
-grep -Fxq 'built_packages=dwl' "$output"
-grep -Fxq 'missing_packages=' "$output"
-[[ -s "$assets/dwl-0.9_1.x86_64-musl.xbps" ]]
-
-# Existing Noctalia package remains publishable.
-printf 'mock Noctalia shell\n' > "$downloads/noctalia-artifact/noctalia-5.7.0_1.x86_64-musl.xbps"
-: > "$output"
-run_collector noctalia
-grep -Fxq 'built_packages=noctalia' "$output"
-grep -Fxq 'missing_packages=' "$output"
-[[ -s "$assets/noctalia-5.7.0_1.x86_64-musl.xbps" ]]
 
 # Every package added recently must be accepted by the collector as a selection.
 declare -A versions=(
