@@ -1,6 +1,6 @@
 # rnicro Void packages
 
-Custom XBPS source packages for Void Linux `x86_64-musl`.
+Custom XBPS templates for Void Linux `x86_64-musl`.
 
 ## Packages
 
@@ -24,6 +24,6 @@ Custom XBPS source packages for Void Linux `x86_64-musl`.
 
 ## Target
 
-Packages using `-march=skylake` require an Intel Skylake-compatible CPU. The custom `linux7.3` kernel configuration and system tuning target the HP Pavilion x360 T0Y58PA.
+Packages using `-march=skylake`. The custom `linux7.3` kernel configuration and system tuning target the `target device`.
 
-See the [device profile](docs/hp-pavilion-x360-t0y58pa.md) for hardware-specific details.
+See the [device profile](docs/target-device.md) for hardware-specific details.
