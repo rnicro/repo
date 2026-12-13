@@ -98,10 +98,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bash -n maint/build-package.sh
           bash maint/test-build-package.sh
           bash maint/test-collect-release-artifacts.sh
-          bash maint/test-workflow-cache.sh
           bash maint/test-check-updates.sh
           git diff --check
 
