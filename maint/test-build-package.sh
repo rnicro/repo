@@ -49,6 +49,13 @@ case "$*" in
     revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/dwl/template")"
     printf '%s\n' 'mock dwl compositor' > "hostdir/binpkgs/dwl-${version}_${revision}.x86_64-musl.xbps"
     ;;
+  "pkg shoin"|"pkg scribe"|"pkg manuscript"|"pkg wawa")
+    test -f hostdir/bootstrap-complete
+    package="$2"
+    version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/$package/template")"
+    revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/$package/template")"
+    printf 'mock %s package\n' "$package" > "hostdir/binpkgs/${package}-${version}_${revision}.x86_64-musl.xbps"
+    ;;
   "pkg foot")
     test -f hostdir/bootstrap-complete
     version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/foot/template")"
@@ -128,5 +135,15 @@ bash "$repo_root/maint/build-package.sh" dwl "$void_packages"
 dwl_file="$dist_dir/dwl-${version}_${revision}.x86_64-musl.xbps"
 [[ -s "$dwl_file" ]]
 grep -Fq 'mock dwl compositor' "$dwl_file"
+
+# Each added application must pass the overlay and artifact path.
+for package in shoin scribe manuscript wawa; do
+  version="$(sed -n 's/^version=//p' "$repo_root/srcpkgs/$package/template")"
+  revision="$(sed -n 's/^revision=//p' "$repo_root/srcpkgs/$package/template")"
+  bash "$repo_root/maint/build-package.sh" "$package" "$void_packages"
+  package_file="$dist_dir/$package-${version}_${revision}.x86_64-musl.xbps"
+  [[ -s "$package_file" ]]
+  grep -Fq "mock $package package" "$package_file"
+done
 
 echo "musl build helper overlay/bootstrap/artifact tests passed"
