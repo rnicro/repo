@@ -8,7 +8,7 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | --- | --- |
 | [aria2](srcpkgs/aria2/) | Command-line download utility |
 | [brightnessctl](srcpkgs/brightnessctl/) | Brightness and LED control |
-| [dwl](srcpkgs/dwl/) | Custom wlroots-based Wayland compositor |sdfsafsfsfa
+| [dwl](srcpkgs/dwl/) | Custom wlroots-based Wayland compositor |
 | [foot](srcpkgs/foot/) | Lightweight Wayland terminal emulator |
 | [labwc](srcpkgs/labwc/) | Wayland stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser |
