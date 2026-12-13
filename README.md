@@ -2,6 +2,8 @@
 
 Custom XBPS templates for Void Linux `x86_64-musl`.
 
+`test`
+
 ## Packages
 
 | Package | Description |
