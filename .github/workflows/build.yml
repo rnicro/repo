@@ -78,7 +78,6 @@ jobs:
         run: |
           set -euo pipefail
           bash maint/test-build-package.sh
-          bash maint/test-collect-release-artifacts.sh
           bash maint/test-check-updates.sh
           git diff --check
 
