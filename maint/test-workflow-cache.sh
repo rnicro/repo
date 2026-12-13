@@ -53,6 +53,15 @@ require_line 'void-packages/hostdir/binpkgs'
 require_line 'void-packages/hostdir/ccache'
 require_line 'name: ${{ matrix.package }}-musl'
 require_line 'path: dist/*.xbps'
+source_cache_block="$(sed -n '/- name: Restore package source cache/,/restore-keys:/p' "$workflow")"
+grep -Fq 'if: ${{ !contains(fromJSON' <<< "$source_cache_block" || {
+  echo "Git-pinned packages should skip the archive source cache." >&2
+  exit 1
+}
+grep -Fq '["shoin","scribe","manuscript","wawa"]' <<< "$source_cache_block" || {
+  echo "Source-cache exclusion list is missing a Git-pinned package." >&2
+  exit 1
+}
 require_line 'run: bash maint/build-package.sh "$PACKAGE" "$GITHUB_WORKSPACE/void-packages"'
 require_line 'Target: x86_64-musl'
 require_line 'PACKAGE_SELECTION: ${{ inputs.package }}'

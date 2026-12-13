@@ -19,13 +19,11 @@ RUSTFLAGS+=" -C target-cpu=skylake"
 
 do_fetch() {
 	rm -rf -- "${wrksrc}"
-	git clone --no-checkout https://gitlab.com/ilshat-apps/manuscript.git "${wrksrc}"
-	git -C "${wrksrc}" checkout --detach "${_commit}"
+	git init "${wrksrc}"
+	git -C "${wrksrc}" remote add origin https://gitlab.com/ilshat-apps/manuscript.git
+	git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
+	git -C "${wrksrc}" checkout --detach FETCH_HEAD
 	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
-}
-
-do_extract() {
-	:
 }
 
 do_install() {

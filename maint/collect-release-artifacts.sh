@@ -8,14 +8,14 @@ github_output="${GITHUB_OUTPUT:?GITHUB_OUTPUT is required}"
 target_arch=x86_64-musl
 
 if [[ "$package_selection" == all ]]; then
-  expected_packages=(aria2 brightnessctl dwl foot labwc librewolf linux7.3 noctalia tofi velotype wlsunset)
+  expected_packages=(aria2 brightnessctl dwl foot labwc librewolf linux7.3 manuscript noctalia scribe shoin tofi velotype wawa wlsunset)
 else
   expected_packages=("$package_selection")
 fi
 
 for package in "${expected_packages[@]}"; do
   case "$package" in
-    aria2|brightnessctl|dwl|foot|labwc|librewolf|linux7.3|noctalia|tofi|velotype|wlsunset) ;;
+    aria2|brightnessctl|dwl|foot|labwc|librewolf|linux7.3|manuscript|noctalia|scribe|shoin|tofi|velotype|wawa|wlsunset) ;;
     *) echo "Unsupported package selection: $package" >&2; exit 2 ;;
   esac
 done
@@ -33,7 +33,6 @@ done < <(find "$download_dir" -type f -name '*.xbps' -print0)
 built_packages=()
 missing_packages=()
 for package in "${expected_packages[@]}"; do
-  label="$package"
   matches=()
 
   for file in "${downloaded_files[@]}"; do
@@ -44,11 +43,11 @@ for package in "${expected_packages[@]}"; do
   done
 
   if (("${#matches[@]}" == 0)); then
-    missing_packages+=("$label")
+    missing_packages+=("$package")
     continue
   fi
 
-  built_packages+=("$label")
+  built_packages+=("$package")
   for file in "${matches[@]}"; do
     name="${file##*/}"
     destination="$asset_dir/$name"

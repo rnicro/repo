@@ -1,12 +1,12 @@
 # Template file for 'wawa'
 pkgname=wawa
 version=0.1.0
-revision=2
-_commit=ffc80332e377d4e1e73de9fede85a0e183455b25
+revision=3
+_commit=6840ee8756d26ef05756a6ae90789c4b71dd143d
 build_style=gnu-makefile
 make_use_env=yes
 hostmakedepends="git pkg-config wayland-devel wayland-protocols"
-makedepends="wayland-devel wayland-protocols"
+makedepends="wayland-devel"
 short_desc="Simple Wayland wallpaper setter using wlr-layer-shell"
 maintainer="rnicro <nocontact@nomail.org>"
 license="MIT"
@@ -15,17 +15,15 @@ homepage="https://codeberg.org/sewn/wawa"
 archs="x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -mtune=skylake -fno-plt"
-LDFLAGS+=" -lm"
 
+# Fetch only the pinned upstream commit and its tree, not the repository history.
 do_fetch() {
 	rm -rf -- "${wrksrc}"
-	git clone --no-checkout https://codeberg.org/sewn/wawa.git "${wrksrc}"
-	git -C "${wrksrc}" checkout --detach "${_commit}"
+	git init "${wrksrc}"
+	git -C "${wrksrc}" remote add origin https://codeberg.org/sewn/wawa.git
+	git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
+	git -C "${wrksrc}" checkout --detach FETCH_HEAD
 	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
-}
-
-do_extract() {
-	:
 }
 
 post_install() {

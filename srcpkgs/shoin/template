@@ -15,16 +15,14 @@ archs="x86_64-musl"
 lib32disabled=yes
 RUSTFLAGS+=" -C target-cpu=skylake"
 
-# Fetch the exact upstream release commit, not a moving branch or tag.
+# Fetch only the pinned release commit and its tree, not the repository history.
 do_fetch() {
 	rm -rf -- "${wrksrc}"
-	git clone --no-checkout https://github.com/nol00p/Shoin.git "${wrksrc}"
-	git -C "${wrksrc}" checkout --detach "${_commit}"
+	git init "${wrksrc}"
+	git -C "${wrksrc}" remote add origin https://github.com/nol00p/Shoin.git
+	git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
+	git -C "${wrksrc}" checkout --detach FETCH_HEAD
 	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
-}
-
-do_extract() {
-	:
 }
 
 do_install() {
