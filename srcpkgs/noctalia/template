@@ -5,7 +5,7 @@ revision=1
 wrksrc=noctalia-release
 build_style=meson
 build_helper="qemu"
-configure_args="-Dbuildtype=release -Db_lto=true -Dtests=disabled
+configure_args="-Dbuildtype=release -Doptimization=2 -Db_lto=true -Dtests=disabled
  -Djemalloc=disabled -Dnative_optimizations=false"
 hostmakedepends="meson ninja pkg-config wayland-devel wayland-protocols"
 makedepends="basu-devel cairo-devel fontconfig-devel freetype-devel glib-devel
@@ -27,9 +27,9 @@ checksum=9e5416a4a186be81f31cbff56f52e1131dff7fcd7a6a11e31e201279d015adc6
 archs="x86_64-musl"
 lib32disabled=yes
 
-# Keep the release binary deterministic and tuned for the target Skylake CPU.
-CFLAGS+=" -O2 -march=skylake -mtune=skylake"
-CXXFLAGS+=" -O2 -march=skylake -mtune=skylake"
+# Meson selects the release optimization level; these flags set the target CPU.
+CFLAGS+=" -march=skylake -mtune=skylake"
+CXXFLAGS+=" -march=skylake -mtune=skylake"
 
 make_check=no
 

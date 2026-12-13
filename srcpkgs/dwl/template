@@ -16,10 +16,9 @@ archs="x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -mtune=skylake -fno-plt"
 
-do_build() {
-  make ${makejobs} CFLAGS="${CFLAGS}" LDFLAGS="${LDFLAGS}"
-}
-
+# Use Void's standard gnu-makefile helper to pass the complete toolchain
+# environment (including CC and CPPFLAGS). Its command-line assignments
+# override the upstream config.mk defaults during xbps-src builds.
 do_install() {
   vbin dwl
 }
