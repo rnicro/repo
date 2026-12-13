@@ -1,0 +1,35 @@
+# Template file for 'shoin'
+pkgname=shoin
+version=0.2.6
+revision=1
+_commit=47e9d61b479dec9526cd38f197cca36f06436980
+build_style=cargo
+make_check=no
+hostmakedepends="git"
+short_desc="No-clutter terminal Markdown editor with modal editing"
+maintainer="rnicro <nocontact@nomail.org>"
+license="Apache-2.0"
+homepage="https://github.com/nol00p/Shoin"
+
+archs="x86_64-musl"
+lib32disabled=yes
+RUSTFLAGS+=" -C target-cpu=skylake"
+
+# Fetch the exact upstream release commit, not a moving branch or tag.
+do_fetch() {
+	rm -rf -- "${wrksrc}"
+	git clone --no-checkout https://github.com/nol00p/Shoin.git "${wrksrc}"
+	git -C "${wrksrc}" checkout --detach "${_commit}"
+	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
+}
+
+do_extract() {
+	:
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/shoin"
+	vlicense LICENSE
+	vdoc README.md
+	vdoc CHANGELOG.md
+}

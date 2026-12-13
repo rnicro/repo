@@ -1,0 +1,39 @@
+# Template file for 'manuscript'
+pkgname=manuscript
+version=1.6.3
+revision=1
+_commit=eb42691f16520b010ecae4a012cc46a940f9e5b6
+build_style=cargo
+make_check=no
+hostmakedepends="git pkg-config"
+makedepends="gtk4-devel libadwaita-devel gtksourceview5-devel
+ libspelling-devel pango-devel oniguruma-devel"
+short_desc="GNOME-native Markdown reader and editor"
+maintainer="rnicro <nocontact@nomail.org>"
+license="GPL-3.0-or-later"
+homepage="https://gitlab.com/ilshat-apps/manuscript"
+
+archs="x86_64-musl"
+lib32disabled=yes
+RUSTFLAGS+=" -C target-cpu=skylake"
+
+do_fetch() {
+	rm -rf -- "${wrksrc}"
+	git clone --no-checkout https://gitlab.com/ilshat-apps/manuscript.git "${wrksrc}"
+	git -C "${wrksrc}" checkout --detach "${_commit}"
+	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
+}
+
+do_extract() {
+	:
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/manuscript"
+	vinstall data/io.gitlab.ilshat_apps.manuscript.desktop 644 usr/share/applications
+	vinstall data/io.gitlab.ilshat_apps.manuscript.metainfo.xml 644 usr/share/metainfo
+	vinstall data/icons/hicolor/scalable/apps/io.gitlab.ilshat_apps.manuscript.svg 644 \
+		usr/share/icons/hicolor/scalable/apps
+	vlicense LICENSE
+	vdoc README.md
+}

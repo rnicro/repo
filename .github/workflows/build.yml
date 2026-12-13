@@ -39,9 +39,13 @@ on:
           - labwc
           - librewolf
           - linux7.3
+          - manuscript
           - noctalia
+          - scribe
+          - shoin
           - tofi
           - velotype
+          - wawa
           - wlsunset
 
 permissions:
@@ -74,6 +78,7 @@ jobs:
               sh -n "$file"
             fi
           done < <(find maint -type f -name '*.sh' -print0)
+          find srcpkgs -type f -name template -exec bash -n {} +
 
       - name: Validate pinned LibreWolf source fallbacks
         run: |
@@ -187,7 +192,7 @@ jobs:
       # Each job saves the updated musl package cache before the next package restores it.
       max-parallel: 1
       matrix:
-        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","dwl","foot","labwc","librewolf","linux7.3","noctalia","tofi","velotype","wlsunset"]' || format('["{0}"]', inputs.package)) }}
+        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","dwl","foot","labwc","librewolf","linux7.3","manuscript","noctalia","scribe","shoin","tofi","velotype","wawa","wlsunset"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
@@ -272,9 +277,9 @@ jobs:
           restore-keys: |
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
-      # Velotype uses Cargo's registry. Velotype's cache also contains sccache data.
+      # Rust packages use Cargo's registry cache; Velotype also stores sccache data.
       - name: Restore Rust build cache
-        if: ${{ matrix.package == 'velotype' }}
+        if: ${{ contains(fromJSON('["velotype","shoin","scribe","manuscript"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/cargo

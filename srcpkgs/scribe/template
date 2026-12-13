@@ -1,0 +1,48 @@
+# Template file for 'scribe'
+pkgname=scribe
+version=0.3.54
+revision=1
+_commit=6de9bedb0a5099428c2efce4c24e5a786ec4a1c9
+build_style=cargo
+make_check=no
+hostmakedepends="git pkg-config glib-devel gettext"
+makedepends="gtk4-devel libadwaita-devel gtksourceview5-devel
+ enchant2-devel gettext-devel"
+short_desc="Native GNOME Markdown editor with live rendering"
+maintainer="rnicro <nocontact@nomail.org>"
+license="AGPL-3.0-or-later"
+homepage="https://github.com/gnacho/scribe"
+
+archs="x86_64-musl"
+lib32disabled=yes
+RUSTFLAGS+=" -C target-cpu=skylake"
+
+do_fetch() {
+	rm -rf -- "${wrksrc}"
+	git clone --no-checkout https://github.com/gnacho/scribe.git "${wrksrc}"
+	git -C "${wrksrc}" checkout --detach "${_commit}"
+	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
+}
+
+do_extract() {
+	:
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/scribe"
+	vinstall data/io.github.gnacho.Scribe.desktop 644 usr/share/applications
+	vinstall data/io.github.gnacho.Scribe.metainfo.xml 644 usr/share/metainfo
+	vinstall data/io.github.gnacho.Scribe.gschema.xml 644 usr/share/glib-2.0/schemas
+	glib-compile-schemas "${DESTDIR}/usr/share/glib-2.0/schemas"
+	vinstall data/icons/hicolor/scalable/apps/io.github.gnacho.Scribe.svg 644 \
+		usr/share/icons/hicolor/scalable/apps
+	vinstall data/icons/hicolor/symbolic/apps/io.github.gnacho.Scribe-symbolic.svg 644 \
+		usr/share/icons/hicolor/symbolic/apps
+	for icon in data/icons/hicolor/scalable/actions/*.svg; do
+		vinstall "$icon" 644 usr/share/icons/hicolor/scalable/actions
+	done
+	vmkdir usr/share/locale/es/LC_MESSAGES
+	msgfmt po/es.po -o "${DESTDIR}/usr/share/locale/es/LC_MESSAGES/scribe.mo"
+	vlicense LICENSE
+	vdoc README.md
+}

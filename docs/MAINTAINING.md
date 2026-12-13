@@ -1,8 +1,8 @@
 # Maintaining packages
 
-This repository is the source of truth for all eleven package recipes. It contains each XBPS template, patch, configuration file, and source-preparation helper. Focused tests cover source preparation and patch behavior where needed. **A build does not clone or read any other `rnicro` package repository.** The required external build inputs remain the upstream Void `void-packages` tree and the source archives specified by each package.
+This repository is the source of truth for all fifteen package recipes. It contains each XBPS template, patch, configuration file, and source-preparation helper. Focused tests cover source preparation and patch behavior where needed. **A build does not clone or read any other `rnicro` package repository.** The required external build inputs remain the upstream Void `void-packages` tree and the source archives specified by each package.
 
-The build still uses the upstream [Void `void-packages` tree](https://github.com/void-linux/void-packages) for `xbps-src`, common build helpers and dependency templates. Each application source is fetched from the official upstream URL recorded in its local package template.
+The build still uses the upstream [Void `void-packages` tree](https://github.com/void-linux/void-packages) for `xbps-src`, common build helpers and dependency templates. Each application source is fetched from the official upstream URL or exact Git commit recorded in its local package template.
 
 ## Build a package
 
@@ -17,20 +17,20 @@ XBPS_TARGET_ARCH=x86_64-musl bash maint/build-package.sh tofi ../void-packages
 
 ```
 
-Replace `tofi` with `aria2`, `brightnessctl`, `dwl`, `foot`, `labwc`, `librewolf`, `linux7.3`, `noctalia`, `velotype` or `wlsunset`. Void's target is `x86_64-musl`. The helper validates the package, overlays its complete local directory into Void's `srcpkgs/`, prepares pinned source inputs, and copies the resulting musl package files into `dist/`.
+Replace `tofi` with `aria2`, `brightnessctl`, `dwl`, `foot`, `labwc`, `librewolf`, `linux7.3`, `manuscript`, `noctalia`, `scribe`, `shoin`, `velotype`, `wawa` or `wlsunset`. Void's target is `x86_64-musl`. The helper validates the package, overlays its complete local directory into Void's `srcpkgs/`, prepares pinned source inputs, and copies the resulting musl package files into `dist/`.
 
 The host must have the normal tools required by `xbps-src` and a working `xbps-install`. GitHub Actions installs Void's static xbps tools automatically. For other host/target combinations, follow Void's current `xbps-src` cross-build guidance.
 
 ## Update a package safely
 
 1. Review the package template and the upstream project's release notes.
-2. Update the source version, source URL and SHA-256 together in `srcpkgs/<package>/template`. For Velotype, also update its pinned commit. For LibreWolf, update its source revision.
+2. Update the source version and SHA-256 together for archive-based packages in `srcpkgs/<package>/template`. For Git-based Shoin, Scribe, Manuscript and Wawa recipes, update the pinned full commit hash and verify it against the upstream repository. For Velotype, also update its pinned commit; for LibreWolf, update its source revision.
 3. Download the official archive independently and verify its SHA-256. Never replace a checksum with a value calculated from an unverified or moving download.
 4. Set `revision=1` for a new upstream version. Increment the existing revision when packaging-only changes affect the output for the same upstream version.
 5. Review patches, build dependencies, target flags and package-specific source/patch helpers.
 6. Run any focused source-preparation or patch tests under that package's `maint/` directory, then build with `bash maint/build-package.sh <package> ../void-packages`.
 
-The recipes target only Void's `x86_64-musl` platform. Manual builds and releases use this target, and package artifacts use the `.x86_64-musl.xbps` suffix. Where `-march=skylake` is set, the result requires an Intel Skylake-compatible or newer CPU. Do not replace target flags with `-march=native`: GitHub's build runner is not the target laptop. C/C++ templates inherit Void's baseline build flags and add `-march=skylake -mtune=skylake -fno-plt`; dwl uses upstream version 0.9; Meson packages enable LTO where supported. Tofi additionally uses `-Os` because its small launcher prioritizes executable size. LibreWolf keeps its default LTO build with optional PGO, Velotype uses Rust release optimization with `target-cpu=skylake`, and the kernel uses its normal optimized kernel build with target-specific `KCFLAGS`.
+The recipes target only Void's `x86_64-musl` platform. Manual builds and releases use this target, and package artifacts use the `.x86_64-musl.xbps` suffix. Where `-march=skylake` is set, the result requires an Intel Skylake-compatible or newer CPU. Do not replace target flags with `-march=native`: GitHub's build runner is not the target laptop. C/C++ templates inherit Void's baseline build flags and add `-march=skylake -mtune=skylake -fno-plt`; dwl uses upstream version 0.9; Meson packages enable LTO where supported. Tofi additionally uses `-Os` because its small launcher prioritizes executable size. LibreWolf keeps its default LTO build with optional PGO. Shoin, Scribe, Manuscript and Velotype use Cargo release builds with `target-cpu=skylake`, and the kernel uses its normal optimized kernel build with target-specific `KCFLAGS`.
 
 ## GitHub Actions and caches
 
@@ -43,8 +43,8 @@ The workflow maintains these caches:
 - **Locally built XBPS packages:** `hostdir/binpkgs` stores the repository of locally compiled packages, so package builds can reuse those outputs as dependencies.
 - **Compiler objects:** `hostdir/ccache` is enabled unconditionally with `XBPS_CCACHE=1` in `build.yml` and the shared build helper. It reuses compiled C/C++ objects across package builds.
 - **Shared cache ordering:** the preparation job refreshes repository indexes and pre-downloads binary upgrades for `x86_64-musl`. Package jobs are serialized, so each job saves its additions before the next package restores the same target-specific cache prefix. Keys include the exact Void `master` commit and target architecture.
-- **Source archives:** cached per package. Velotype's source helper checks the pinned SHA-256 before reusing an archive.
-- **Rust and browser caches:** Velotype uses the Cargo registry cache; LibreWolf's sccache/PGO data is cached separately.
+- **Source inputs:** archive downloads are cached per package. Shoin, Scribe, Manuscript and Wawa fetch exact Git commits and verify the resulting checkout; Velotype's source helper checks the pinned SHA-256 before reusing its archive.
+- **Rust and browser caches:** Shoin, Scribe, Manuscript and Velotype use the shared Cargo registry cache; Velotype also uses sccache. LibreWolf's sccache/PGO data is cached separately.
 
 On Ubuntu 24.04 GitHub-hosted runners, the shared build workflow temporarily relaxes AppArmor's unprivileged-user-namespace restriction because `xbps-src` requires rootless namespaces for its build chroot. This setting applies only to that ephemeral runner job, not to the installed Void system.
 
@@ -59,7 +59,7 @@ GitHub Actions caches are an optimization, not a build input. Deleting a cache m
 
 ## Check binary build dependencies
 
-The dependency-cache check is intentionally separate from upstream source-version discovery. This repository does not automatically run xbps-src update-check for its own packages (aria2, brightnessctl, dwl, foot, labwc, LibreWolf, linux7.3, Noctalia, tofi, Velotype or wlsunset). Update those templates deliberately by reviewing upstream releases and verifying source checksums.
+The dependency-cache check is intentionally separate from upstream source-version discovery. This repository does not automatically run xbps-src update-check for its own packages (aria2, brightnessctl, dwl, foot, labwc, LibreWolf, linux7.3, Manuscript, Noctalia, Scribe, Shoin, tofi, Velotype, Wawa or wlsunset). Update those templates deliberately by reviewing upstream releases and verifying source checksums.
 
 The cache checker runs xbps-src binary-bootstrap if required, asks xbps-src show-var for the target masterdir and host cache, refreshes only that build root's repositories with xbps-install -Sy, and previews available binary dependency upgrades with xbps-install -un. This includes toolchain/build dependencies such as GCC; it does not update the host operating system or install upgrades into the build root.
 
