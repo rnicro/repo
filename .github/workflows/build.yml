@@ -6,22 +6,10 @@ on:
     paths:
       - "srcpkgs/**"
       - "maint/**"
-      - "examples/**"
-      - "docs/**"
-      - ".github/workflows/**"
-      - ".github/dependabot.yml"
-      - "README.md"
-      - ".gitignore"
   pull_request:
     paths:
       - "srcpkgs/**"
       - "maint/**"
-      - "examples/**"
-      - "docs/**"
-      - ".github/workflows/**"
-      - ".github/dependabot.yml"
-      - "README.md"
-      - ".gitignore"
   workflow_dispatch:
     inputs:
       package:
