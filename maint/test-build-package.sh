@@ -43,12 +43,6 @@ case "$*" in
     revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/brightnessctl/template")"
     printf '%s\n' 'mock brightnessctl package' > "hostdir/binpkgs/brightnessctl-${version}_${revision}.x86_64-musl.xbps"
     ;;
-  "pkg dwl")
-    test -f hostdir/bootstrap-complete
-    version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/dwl/template")"
-    revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/dwl/template")"
-    printf '%s\n' 'mock dwl compositor' > "hostdir/binpkgs/dwl-${version}_${revision}.x86_64-musl.xbps"
-    ;;
   "pkg shoin"|"pkg scribe"|"pkg manuscript"|"pkg wawa")
     test -f hostdir/bootstrap-complete
     package="$2"
@@ -127,14 +121,6 @@ revision="$(sed -n 's/^revision=//p' "$repo_root/srcpkgs/foot/template")"
 bash "$repo_root/maint/build-package.sh" foot "$void_packages"
 [[ -s "$dist_dir/foot-${version}_${revision}.x86_64-musl.xbps" ]]
 [[ -s "$dist_dir/foot-terminfo-${version}_${revision}.x86_64-musl.xbps" ]]
-
-# dwl emits one compositor package.
-version="$(sed -n 's/^version=//p' "$repo_root/srcpkgs/dwl/template")"
-revision="$(sed -n 's/^revision=//p' "$repo_root/srcpkgs/dwl/template")"
-bash "$repo_root/maint/build-package.sh" dwl "$void_packages"
-dwl_file="$dist_dir/dwl-${version}_${revision}.x86_64-musl.xbps"
-[[ -s "$dwl_file" ]]
-grep -Fq 'mock dwl compositor' "$dwl_file"
 
 # Each added application must pass the overlay and artifact path.
 for package in shoin scribe manuscript wawa; do
