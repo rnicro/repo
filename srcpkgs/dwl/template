@@ -10,7 +10,7 @@ maintainer="rnicro <nocontact@nomail.org>"
 license="GPL-3.0-or-later, MIT, CC0-1.0"
 homepage="https://github.com/rnicro/dwl"
 distfiles="https://github.com/rnicro/dwl/archive/refs/tags/0.9_1.tar.gz"
-checksum=c6cba0fb38f3db06087e9b78c1a5b0ba96f3df7d8d677388ff816f448cc4feba
+checksum=5a6cee0ad706645af3a575d9ab5a9cc0b3c96ddd4424375fc6abd1e8ea7887b5
 
 archs="x86_64-musl"
 lib32disabled=yes
