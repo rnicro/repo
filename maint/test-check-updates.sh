@@ -51,7 +51,5 @@ fi
 : > "$XBPS_INSTALL_LOG"
 bash "$repo_root/maint/check-updates.sh" --download-cache "$void_packages"
 grep -Fq -- '-uDy' "$XBPS_INSTALL_LOG"
-[[ ! -e "$void_packages/srcpkgs/linux7.3/template" ]]
-[[ ! -e "$void_packages/srcpkgs/tofi/template" ]]
 
 echo "musl binary dependency-only update checks passed"

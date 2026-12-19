@@ -43,7 +43,7 @@ case "$*" in
     revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/brightnessctl/template")"
     printf '%s\n' 'mock brightnessctl package' > "hostdir/binpkgs/brightnessctl-${version}_${revision}.x86_64-musl.xbps"
     ;;
-  "pkg shoin"|"pkg scribe"|"pkg manuscript"|"pkg wawa")
+  "pkg shoin"|"pkg scribe"|"pkg manuscript"|"pkg wawa"|"pkg dwl"|"pkg labwc")
     test -f hostdir/bootstrap-complete
     package="$2"
     version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/$package/template")"
@@ -57,7 +57,7 @@ case "$*" in
     printf '%s\n' 'mock foot executable' > "hostdir/binpkgs/foot-${version}_${revision}.x86_64-musl.xbps"
     printf '%s\n' 'mock foot terminfo data' > "hostdir/binpkgs/foot-terminfo-${version}_${revision}.x86_64-musl.xbps"
     ;;
-    "pkg fuzzel")
+  "pkg fuzzel")
     test -f hostdir/bootstrap-complete
     version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/fuzzel/template")"
     revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/fuzzel/template")"
@@ -145,8 +145,20 @@ bash "$repo_root/maint/build-package.sh" foot "$void_packages"
 [[ -s "$dist_dir/foot-${version}_${revision}.x86_64-musl.xbps" ]]
 [[ -s "$dist_dir/foot-terminfo-${version}_${revision}.x86_64-musl.xbps" ]]
 
-# Each added application must pass the overlay and artifact path.
-for package in shoin scribe manuscript wawa; do
+# Fuzzel is a standalone package; wlroots is built and packaged independently.
+version="$(sed -n 's/^version=//p' "$repo_root/srcpkgs/fuzzel/template")"
+revision="$(sed -n 's/^revision=//p' "$repo_root/srcpkgs/fuzzel/template")"
+bash "$repo_root/maint/build-package.sh" fuzzel "$void_packages"
+[[ -s "$dist_dir/fuzzel-${version}_${revision}.x86_64-musl.xbps" ]]
+
+version="$(sed -n 's/^version=//p' "$repo_root/srcpkgs/wlroots0.20/template")"
+revision="$(sed -n 's/^revision=//p' "$repo_root/srcpkgs/wlroots0.20/template")"
+bash "$repo_root/maint/build-package.sh" wlroots0.20 "$void_packages"
+[[ -s "$dist_dir/wlroots0.20-${version}_${revision}.x86_64-musl.xbps" ]]
+[[ -s "$dist_dir/wlroots0.20-devel-${version}_${revision}.x86_64-musl.xbps" ]]
+
+# Packages with a single main output must use the same overlay/artifact path.
+for package in shoin scribe manuscript wawa dwl labwc; do
   version="$(sed -n 's/^version=//p' "$repo_root/srcpkgs/$package/template")"
   revision="$(sed -n 's/^revision=//p' "$repo_root/srcpkgs/$package/template")"
   bash "$repo_root/maint/build-package.sh" "$package" "$void_packages"
