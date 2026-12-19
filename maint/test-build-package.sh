@@ -57,6 +57,29 @@ case "$*" in
     printf '%s\n' 'mock foot executable' > "hostdir/binpkgs/foot-${version}_${revision}.x86_64-musl.xbps"
     printf '%s\n' 'mock foot terminfo data' > "hostdir/binpkgs/foot-terminfo-${version}_${revision}.x86_64-musl.xbps"
     ;;
+    "pkg fuzzel")
+    test -f hostdir/bootstrap-complete
+    version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/fuzzel/template")"
+    revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/fuzzel/template")"
+    printf '%s\n' 'mock fuzzel package' > "hostdir/binpkgs/fuzzel-${version}_${revision}.x86_64-musl.xbps"
+    ;;
+  "pkg wlroots0.20")
+    test -f hostdir/bootstrap-complete
+    version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/wlroots0.20/template")"
+    revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/wlroots0.20/template")"
+    printf '%s\n' 'mock wlroots package' > "hostdir/binpkgs/wlroots0.20-${version}_${revision}.x86_64-musl.xbps"
+    printf '%s\n' 'mock wlroots development package' > "hostdir/binpkgs/wlroots0.20-devel-${version}_${revision}.x86_64-musl.xbps"
+    ;;
+  "pkg dwl"|"pkg labwc")
+    test -f hostdir/bootstrap-complete
+    package="$2"
+    wlroots_version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/wlroots0.20/template")"
+    wlroots_revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/wlroots0.20/template")"
+    test -s "hostdir/binpkgs/wlroots0.20-devel-${wlroots_version}_${wlroots_revision}.x86_64-musl.xbps"
+    version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/$package/template")"
+    revision="$(sed -n 's/^revision=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/$package/template")"
+    printf 'mock %s package\n' "$package" > "hostdir/binpkgs/${package}-${version}_${revision}.x86_64-musl.xbps"
+    ;;
   "pkg linux7.3")
     test -f hostdir/bootstrap-complete
     version="$(sed -n 's/^version=//p' "$XBPS_TEST_REPO_ROOT/srcpkgs/linux7.3/template")"
