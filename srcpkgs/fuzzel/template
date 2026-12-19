@@ -15,7 +15,7 @@ license="MIT"
 homepage="https://codeberg.org/dnkl/fuzzel"
 changelog="https://codeberg.org/dnkl/fuzzel/raw/branch/master/CHANGELOG.md"
 distfiles="https://codeberg.org/dnkl/fuzzel/archive/${version}.tar.gz"
-checksum=@86c8b69076154a3494675d3774f72d3cc44552ca2dec5cc4488b691bdcd8ee7f
+checksum=c3ac956fc8dc1056d3db3a670efa2bbd9cb6be229f43fa3ca64d52f7445072af
 
 # Build only for the reference Skylake CPU and musl ABI.
 archs="x86_64-musl"
