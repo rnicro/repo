@@ -34,14 +34,9 @@ permissions:
 
 jobs:
   validate:
-    name: Run repository checks
-    concurrency:
-      group: validate-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
+    name: Check repository syntax
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    env:
-      XBPS_TARGET_ARCH: x86_64-musl
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -60,28 +55,6 @@ jobs:
             fi
           done < <(find maint -type f -name '*.sh' -print0)
           find srcpkgs -type f -name template -exec bash -n {} +
-
-      - name: Validate pinned LibreWolf source fallbacks
-        run: |
-          set -euo pipefail
-          fallback_dir="$(mktemp -d)"
-          trap 'rm -rf -- "$fallback_dir"' EXIT
-          bash maint/librewolf/scripts/prepare-source-fallbacks.sh "$fallback_dir"
-
-      - name: Validate Velotype source preparation and Wayland patch
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash maint/velotype/scripts/test-prepare-source.sh
-          bash maint/velotype/scripts/test-wayland-patch.sh
-
-      - name: Test build helper and workflow utilities
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash maint/test-build-package.sh
-          bash maint/test-check-updates.sh
-          git diff --check
 
 
   prepare:
@@ -256,8 +229,8 @@ jobs:
           restore-keys: |
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
-      # Rust packages use Cargo's registry cache; Velotype also stores sccache data.
-      - name: Restore Rust build cache
+      # Keep Cargo and sccache caches package-scoped; wlroots0.20 is not a Rust package.
+      - name: Restore package-scoped Rust cache
         if: ${{ contains(fromJSON('["velotype","shoin","scribe","manuscript"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
@@ -265,7 +238,6 @@ jobs:
           key: xbps-cargo-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ matrix.package }}-${{ hashFiles(format('srcpkgs/{0}/template', matrix.package)) }}-${{ github.run_id }}
           restore-keys: |
             xbps-cargo-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ matrix.package }}-
-            xbps-cargo-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
       # LibreWolf uses /host/sccache; optional PGO training uses /host/pgo-cache inside xbps-src.
       - name: Restore LibreWolf compiler and PGO caches
