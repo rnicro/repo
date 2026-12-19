@@ -1,0 +1,29 @@
+# Template file for 'fuzzel'
+pkgname=fuzzel
+version=1.15.0
+revision=1
+build_style=meson
+configure_args="-Doptimization=s -Db_lto=true
+ -Dsvg-backend=resvg -Denable-cairo=disabled"
+hostmakedepends="pkg-config scdoc wayland-devel"
+makedepends="fcft-devel libresvg-devel libpng-devel
+ libxkbcommon-devel pixman-devel tllist wayland-devel
+ wayland-protocols"
+short_desc="Wayland-native application launcher and fuzzy finder"
+maintainer="rnicro <nocontact@nomail.org>"
+license="MIT"
+homepage="https://codeberg.org/dnkl/fuzzel"
+changelog="https://codeberg.org/dnkl/fuzzel/raw/branch/master/CHANGELOG.md"
+distfiles="https://codeberg.org/dnkl/fuzzel/archive/${version}.tar.gz"
+checksum=95b6c022fc1f1c7ab586d47c1594417cc311bf41ea8f5f8b5641478da7b5cf3b
+
+# Build only for the reference Skylake CPU and musl ABI.
+archs="x86_64-musl"
+lib32disabled=yes
+CFLAGS+=" -march=skylake"
+
+post_install() {
+	rm "${DESTDIR}/usr/share/doc/fuzzel/CHANGELOG.md"
+	rm "${DESTDIR}/usr/share/doc/fuzzel/LICENSE"
+	vlicense LICENSE
+}
