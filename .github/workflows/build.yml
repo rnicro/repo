@@ -58,7 +58,7 @@ jobs:
 
 
   prepare:
-    name: Prepare musl dependencies and compositor wlroots
+    name: Prepare build environment
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != 'none' }}
     needs: validate
     runs-on: ubuntu-24.04
