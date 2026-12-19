@@ -1,0 +1,40 @@
+# Template file for 'wlroots0.20'
+pkgname=wlroots0.20
+version=0.20.3
+revision=1
+build_style=meson
+configure_args="-Doptimization=s -Db_lto=true -Db_ndebug=true
+ -Dexamples=false -Dwerror=false
+ -Dbackends=drm,libinput -Drenderers=gles2 -Dallocators=gbm
+ -Dsession=enabled -Dlibliftoff=enabled
+ -Dcolor-management=disabled -Dxwayland=disabled -Dxcb-errors=disabled"
+hostmakedepends="pkg-config wayland-devel hwids"
+_devel_depends="libgbm-devel libglvnd-devel libseat-devel eudev-libudev-devel
+ libdrm-devel libinput-devel libxkbcommon-devel pixman-devel
+ wayland-devel wayland-protocols libdisplay-info-devel libliftoff-devel"
+makedepends="${_devel_depends}"
+short_desc="Modular Wayland compositor library 0.20"
+maintainer="rnicro <nocontact@nomail.org>"
+license="MIT"
+homepage="https://gitlab.freedesktop.org/wlroots/wlroots"
+distfiles="${homepage}/-/releases/${version}/downloads/wlroots-${version}.tar.gz"
+checksum=461111b1642392c274d09b661147ed53e71e557c096ff63c9ff1ee1831b9fb62
+
+# Skylake / musl target. Build only the DRM + libinput Wayland stack:
+# no X11 backend, Xwayland, XCB helpers, Vulkan renderer, or examples.
+archs="x86_64-musl"
+lib32disabled=yes
+CFLAGS+=" -march=skylake -fno-plt"
+
+post_install() {
+	vlicense LICENSE
+}
+
+wlroots0.20-devel_package() {
+	depends="${sourcepkg}>=${version}_${revision} ${_devel_depends}"
+	short_desc+=" - development files"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+	}
+}
