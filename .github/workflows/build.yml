@@ -170,7 +170,7 @@ jobs:
       # Each job saves the updated musl package cache before the next package restores it.
       max-parallel: 1
       matrix:
-        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","dwl","foot","fuzzel","labwc","librewolf","linux7.3","manuscript","noctalia","scribe","shoin","tofi","velotype","wawa","wlroots","wlsunset"]' || format('["{0}"]', inputs.package)) }}
+        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","wlroots0.20","dwl","foot","fuzzel","labwc","librewolf","linux7.3","manuscript","noctalia","scribe","shoin","tofi","velotype","wawa","wlsunset"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
