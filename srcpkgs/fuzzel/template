@@ -20,7 +20,7 @@ checksum=95b6c022fc1f1c7ab586d47c1594417cc311bf41ea8f5f8b5641478da7b5cf3b
 # Build only for the reference Skylake CPU and musl ABI.
 archs="x86_64-musl"
 lib32disabled=yes
-CFLAGS+=" -march=skylake"
+CFLAGS+=" -march=skylake -fno-plt"
 
 post_install() {
 	rm "${DESTDIR}/usr/share/doc/fuzzel/CHANGELOG.md"
