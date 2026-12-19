@@ -20,7 +20,7 @@ conf_files="/etc/xdg/foot/foot.ini"
 # Build the musl binary for the target Skylake CPU.
 archs="x86_64-musl"
 lib32disabled=yes
-CFLAGS+=" -march=skylake"
+CFLAGS+=" -march=skylake -fno-plt"
 
 post_install() {
 	rm -f ${DESTDIR}/usr/share/doc/foot/LICENSE
