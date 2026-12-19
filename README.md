@@ -14,18 +14,20 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [labwc](srcpkgs/labwc/) | Wayland window-stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
-| [wlroots0.20](srcpkgs/wlroots0.20/) | Modular Wayland compositor library (Xwayland disabled) |
+| [manuscript](srcpkgs/manuscript/) | GNOME-native Markdown reader and editor |
+| [noctalia](srcpkgs/noctalia/) | Customizable Wayland desktop shell |
+| [scribe](srcpkgs/scribe/) | GTK4 Markdown editor with live rendering |
+| [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
 | [tofi](srcpkgs/tofi/) | Wayland application launcher |
 | [velotype](srcpkgs/velotype/) | Native Markdown editor |
 | [wawa](srcpkgs/wawa/) | Simple Wayland wallpaper setter |
+| [wlroots0.20](srcpkgs/wlroots0.20/) | Modular Wayland compositor library |
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
-
-*all packages are not listed because they are stale or not maintained.
 
 ## Target
 
-Packages use `-march=skylake` and target the Intel Core i3-6100U on Void Linux `x86_64-musl`.
+Packages target the Intel Core i3-6100U (Skylake) on Void Linux `x86_64-musl`.
 
-The wlroots stack is built with DRM + libinput + GLES2 only. X11 backend, Xwayland, XCB helpers and Vulkan renderer are disabled. Labwc is configured without Xwayland. LibreWolf is configured for GTK3 Wayland-only; its PulseAudio protocol client is retained for PipeWire's `pipewire-pulse` compatibility service.
+The wlroots stack is built with the DRM + libinput backends and GLES2 renderer. The X11 backend, Xwayland, and `xcb-errors` support are disabled. The optional Vulkan renderer is also disabled to keep the compositor's graphics stack smaller; it can be enabled separately for testing. Labwc and dwl are built without Xwayland. LibreWolf uses GTK3 Wayland-only; its PulseAudio protocol client is retained for PipeWire's `pipewire-pulse` compatibility service.
 
 See the [device profile](docs/target-device.md) for hardware-specific details.
