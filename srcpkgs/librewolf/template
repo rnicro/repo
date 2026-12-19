@@ -1,6 +1,6 @@
 # Template file for 'librewolf'
 pkgname=librewolf
-version=162.0
+version=162.0.1
 revision=1
 _rev=1
 wrksrc=${pkgname}-${version}-${_rev}
@@ -10,7 +10,7 @@ maintainer="rnicro <nocontact@nomail.org>"
 license="GPL-3.0-only AND LGPL-2.1-only AND LGPL-3.0-only AND MPL-2.0"
 homepage="https://librewolf.dev"
 distfiles="https://librewolf.dev/api/packages/librewolf/generic/librewolf-source/${version}-${_rev}/${pkgname}-${version}-${_rev}.source.tar.gz"
-checksum=a19a267b051e6f249454f95ef4d674e2a37d63656fe31a34f1cad66de8aa9834
+checksum=bd73aa4af5a317a8a138e7a7ae0930f410aabf562993be4729a4ad62ecef13a3
 
 lib32disabled=yes
 
@@ -25,8 +25,8 @@ hostmakedepends="unzip zip pkg-config perl python3 yasm rust
  $(vopt_if wasi wasi-sdk)"
 makedepends="nss-devel libjpeg-turbo-devel gtk+3-devel
  pixman-devel libevent-devel libnotify-devel libwebp-devel
- libXrender-devel libXcomposite-devel libSM-devel libXt-devel rust-std
- libXdamage-devel alsa-lib-devel freetype-devel $(vopt_if wasi wasi-sdk)
+ rust-std
+ freetype-devel $(vopt_if wasi wasi-sdk)
  $(vopt_if dbus dbus-glib-devel)
  $(vopt_if pulseaudio pulseaudio-devel)"
 depends="nss>=3.129 nspr>=4.39 desktop-file-utils hicolor-icon-theme pciutils libavcodec6 pipewire"
@@ -258,7 +258,7 @@ do_build() {
 	ac_add_options $(vopt_enable dbus necko-wifi)
 	ac_add_options --disable-audio-backends
 	ac_add_options $(vopt_enable pulseaudio)
-	ac_add_options --enable-default-toolkit=cairo-gtk3-wayland
+	ac_add_options --enable-default-toolkit=cairo-gtk3-wayland-only
 
 	mk_add_options MOZ_OBJDIR="${wrksrc}/obj"
 
