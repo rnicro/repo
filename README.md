@@ -10,6 +10,7 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [brightnessctl](srcpkgs/brightnessctl/) | Brightness and LED control |
 | [dwl](srcpkgs/dwl/) | Custom wlroots-based Wayland compositor |
 | [foot](srcpkgs/foot/) | Lightweight Wayland terminal emulator |
+| [fuzzel](srcpkgs/fuzzel/) | Wayland-native application launcher and fuzzy finder |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
 | [tofi](srcpkgs/tofi/) | Wayland application launcher |
