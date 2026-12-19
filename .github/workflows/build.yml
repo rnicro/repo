@@ -58,7 +58,7 @@ jobs:
 
 
   prepare:
-    name: Prepare musl dependency cache
+    name: Prepare build environment
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != 'none' }}
     needs: validate
     runs-on: ubuntu-24.04
@@ -134,16 +134,33 @@ jobs:
           set -euo pipefail
           bash maint/check-updates.sh --download-cache "$GITHUB_WORKSPACE/void-packages"
 
+      # Seed the local binary repository with the custom wlroots build before
+      # compositor jobs restore the shared hostdir/binpkgs cache.
+      - name: Build custom wlroots for compositor packages
+        if: ${{ inputs.package == 'all' || inputs.package == 'dwl' || inputs.package == 'labwc' }}
+        run: bash maint/build-package.sh wlroots0.20 "$GITHUB_WORKSPACE/void-packages"
+
+      - name: Upload custom wlroots packages
+        if: ${{ inputs.package == 'all' || inputs.package == 'dwl' || inputs.package == 'labwc' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: wlroots0.20-musl
+          path: dist/wlroots0.20-*.x86_64-musl.xbps
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
   build:
     name: Build ${{ matrix.package }}
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != 'none' }}
     needs: [validate, prepare]
     strategy:
       fail-fast: false
-      # Each job saves the updated musl package cache before the next package restores it.
+      # Serialize jobs so the shared musl package cache is updated one job at a time.
       max-parallel: 1
+      # wlroots0.20 is built once in prepare for "all" and compositor-only selections.
       matrix:
-        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","wlroots0.20","dwl","foot","fuzzel","labwc","librewolf","linux7.3","manuscript","noctalia","scribe","shoin","tofi","velotype","wawa","wlsunset"]' || format('["{0}"]', inputs.package)) }}
+        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","dwl","foot","fuzzel","labwc","librewolf","linux7.3","manuscript","noctalia","scribe","shoin","tofi","velotype","wawa","wlsunset"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
