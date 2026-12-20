@@ -1,4 +1,3 @@
-# Template file for 'noctalia'
 pkgname=noctalia
 version=5.8.0
 revision=1
@@ -27,7 +26,6 @@ checksum=b679cdf0245aecaaa4e988a74481fd65a2f21bd4a5442cedd7ee7d19a171430a
 archs="x86_64-musl"
 lib32disabled=yes
 
-# Meson's release profile + LTO; target the Skylake i3-6100U, never the build host.
 CFLAGS+=" -march=skylake -fno-plt"
 CXXFLAGS+=" -march=skylake -fno-plt"
 
