@@ -20,7 +20,7 @@ usage() {
 }
 
 case "$package" in
-  aria2|brightnessctl|dwl|foot|fuzzel|labwc|librewolf|linux7.3|manuscript|noctalia|scribe|sfwbar|shoin|tofi|velotype|wawa|wlroots0.20|wlsunset|yambar) ;;
+  aria2|brightnessctl|foot|fuzzel|labwc|librewolf|linux7.3|shoin|wawa|wlroots0.20|wlsunset|yambar) ;;
   *) usage ;;
 esac
 
@@ -57,13 +57,6 @@ case "$package" in
     # Mozilla's two fallback C files are fetched from a pinned commit and hash-checked.
     bash maint/librewolf/scripts/prepare-source-fallbacks.sh \
       "$void_packages/srcpkgs/librewolf/files"
-    ;;
-  velotype)
-    # Cache the exact upstream commit archive under Void's source cache.
-    version="$(sed -n 's/^version=//p' srcpkgs/velotype/template)"
-    mkdir -p "$void_packages/hostdir/sources/velotype-$version"
-    bash maint/velotype/scripts/prepare-source.sh \
-      "$void_packages/hostdir/sources/velotype-$version"
     ;;
 esac
 
