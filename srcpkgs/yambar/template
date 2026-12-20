@@ -7,7 +7,7 @@ configure_args="--wrap-mode=nofallback -Doptimization=s -Db_lto=true
  -Dbackend-x11=disabled -Dbackend-wayland=enabled"
 hostmakedepends="flex pkg-config scdoc wayland-devel"
 makedepends="alsa-lib-devel eudev-libudev-devel libyaml-devel pixman-devel
- fcft-devel json-c-devel libmpdclient-devel tllist wayland-devel
+ fcft-devel json-c-devel libmpdclient-devel basu-devel tllist wayland-devel
  wayland-protocols pipewire-devel"
 checkdepends="xvfb-run liberation-fonts-ttf"
 short_desc="Modular status panel for Wayland"
