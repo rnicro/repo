@@ -73,7 +73,7 @@ post_patch() {
 	# and required to avoid absolute relocations.
 	vsed -e "s|\$(STRIP) \(--strip-debug -o \$@ \$<;\)|/usr/bin/${STRIP} \1|" -i drivers/firmware/efi/libstub/Makefile
 
-	# parallel pahole crashes on i686, do one job for now
+	# Keep pahole single-threaded during BTF generation.
 	vsed -i "s/\(\$(pahole-flags-y)\)/\1 --jobs=1/" -i scripts/Makefile.btf
 }
 
