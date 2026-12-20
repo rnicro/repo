@@ -161,7 +161,7 @@ jobs:
       max-parallel: 1
       # wlroots0.20 is built once in prepare for "all" and compositor-only selections.
       matrix:
-        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","dwl","foot","fuzzel","labwc","librewolf","linux7.3","manuscript","noctalia","scribe","shoin","sfwbar","tofi","velotype","wawa","wlsunset"]' || format('["{0}"]', inputs.package)) }}
+        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","dwl","foot","fuzzel","labwc","librewolf","linux7.3","manuscript","noctalia","scribe","sfwbar","shoin","tofi","velotype","wawa","wlsunset"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
