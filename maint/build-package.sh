@@ -20,7 +20,7 @@ usage() {
 }
 
 case "$package" in
-  aria2|brightnessctl|dwl|foot|fuzzel|labwc|librewolf|linux7.3|manuscript|noctalia|scribe|sfwbar|shoin|tofi|velotype|wawa|wlroots0.20|wlsunset) ;;
+  aria2|brightnessctl|dwl|foot|fuzzel|labwc|librewolf|linux7.3|manuscript|noctalia|scribe|sfwbar|shoin|tofi|velotype|wawa|wlroots0.20|wlsunset|yambar) ;;
   *) usage ;;
 esac
 
