@@ -18,6 +18,7 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [noctalia](srcpkgs/noctalia/) | Customizable Wayland desktop shell |
 | [scribe](srcpkgs/scribe/) | GTK4 Markdown editor with live rendering |
 | [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
+| [sfwbar](srcpkgs/sfwbar/) | Flexible taskbar for Wayland compositors |
 | [tofi](srcpkgs/tofi/) | Wayland application launcher |
 | [velotype](srcpkgs/velotype/) | Native Markdown editor |
 | [wawa](srcpkgs/wawa/) | Simple Wayland wallpaper setter |
