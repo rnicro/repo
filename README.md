@@ -19,10 +19,12 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
 | [yambar](srcpkgs/yambar/) | Modular Wayland status panel |
 
+*all packages are not listed because they are stale or not maintained.
+
 ## Target
 
 Packages target the Intel Core i3-6100U (Skylake) on Void Linux `x86_64-musl`.
 
-The wlroots stack is built with the DRM + libinput backends and GLES2 renderer. The X11 backend, Xwayland, and `xcb-errors` support are disabled. The optional Vulkan renderer is also disabled to keep the compositor's graphics stack smaller; it can be enabled separately for testing. Labwc and dwl are built without Xwayland. LibreWolf uses GTK3 Wayland-only; its PulseAudio protocol client is retained for PipeWire's `pipewire-pulse` compatibility service.
+Packages using `-march=skylake`. The custom `linux7.3` kernel configuration and system tuning target the `target device`.
 
 See the [device profile](docs/target-device.md) for hardware-specific details.
