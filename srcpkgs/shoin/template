@@ -18,8 +18,8 @@ do_fetch() {
 	rm -rf -- "${wrksrc}"
 	git init "${wrksrc}"
 	git -C "${wrksrc}" remote add origin https://github.com/nol00p/Shoin.git
-	git -C "${wrksrc}" fetch --depth=1 origin "refs/tags/${_tag}"
-	git -C "${wrksrc}" checkout --detach FETCH_HEAD
+	git -C "${wrksrc}" fetch --depth=1 origin "refs/tags/${_tag}:refs/tags/${_tag}"
+	git -C "${wrksrc}" checkout --detach "${_tag}"
 	test "$(git -C "${wrksrc}" describe --tags --exact-match HEAD)" = "${_tag}"
 }
 
