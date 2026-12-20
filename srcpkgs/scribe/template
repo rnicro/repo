@@ -1,4 +1,3 @@
-# Template file for 'scribe'
 pkgname=scribe
 version=0.3.54
 revision=1
