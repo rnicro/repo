@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build from the same local source tree used by the reusable GitHub workflow.
 repo_root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 package="${1:-}"
 void_packages="${2:-"$repo_root/../void-packages"}"
 target_arch="${XBPS_TARGET_ARCH:-x86_64-musl}"
 dist_dir="${DIST_DIR:-$repo_root/dist}"
 
-# Resolve a relative Void path before changing to the repository root.
 if [[ "$void_packages" != /* ]]; then
   void_parent="$(cd -- "$(dirname -- "$void_packages")" && pwd)"
   void_packages="$void_parent/$(basename -- "$void_packages")"
@@ -43,7 +41,6 @@ fi
 
 cd "$repo_root"
 
-# Make ccache part of every xbps-src build, including local invocations.
 export XBPS_CCACHE=1
 mkdir -p -- "$void_packages/hostdir/ccache"
 printf 'Using shared ccache directory: %s\n' "$void_packages/hostdir/ccache"
@@ -54,17 +51,14 @@ cp -a -- "srcpkgs/$package/." "$void_packages/srcpkgs/$package/"
 
 case "$package" in
   librewolf)
-    # Mozilla's two fallback C files are fetched from a pinned commit and hash-checked.
     bash maint/librewolf/scripts/prepare-source-fallbacks.sh \
       "$void_packages/srcpkgs/librewolf/files"
     ;;
 esac
 
-# Remove this target's previous outputs before rebuilding.
 mkdir -p -- "$dist_dir"
 rm -f -- "$dist_dir"/"$package"-*."$target_arch".xbps
 
-# binary-bootstrap is safe to re-run; xbps-src reuses its existing bootstrap.
 (
   cd "$void_packages"
   ./xbps-src -A "$target_arch" binary-bootstrap
@@ -82,8 +76,7 @@ rm -f -- "$dist_dir"/"$package"-*."$target_arch".xbps
   fi
 )
 
-# Collect the main package and every subpackage emitted by the same template
-# (for example foot-terminfo and linux7.3-headers) for this target/revision.
+# Collect the main package and template subpackages for this target and revision.
 package_version="$(sed -n 's/^version=//p' "srcpkgs/$package/template")"
 package_revision="$(sed -n 's/^revision=//p' "srcpkgs/$package/template")"
 binpkgs_dir="$void_packages/hostdir/binpkgs"
