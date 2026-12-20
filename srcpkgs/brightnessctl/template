@@ -1,4 +1,3 @@
-# Template file for 'brightnessctl'
 pkgname=brightnessctl
 version=0.5.1
 revision=1
@@ -13,13 +12,9 @@ homepage="https://github.com/Hummer12007/brightnessctl"
 distfiles="https://github.com/Hummer12007/brightnessctl/archive/${version}.tar.gz"
 checksum=a68869e23f56ac4f2e28f1783002810ddbf10f95e1af9b48b2912fb169f46994
 
-# This package is deliberately restricted to the reference CPU and musl ABI.
 archs="x86_64-musl"
 lib32disabled=yes
 
-# Build for Intel Skylake, including the Core i3-6100U, not the CI host CPU.
-# Inherit Void's release optimization; target the i3-6100U instruction set.
-# -fno-plt avoids PLT stubs for external calls in this small dynamically linked utility.
 CFLAGS+=" -march=skylake -fno-plt"
 
 post_install() {
