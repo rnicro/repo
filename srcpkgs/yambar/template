@@ -4,11 +4,13 @@ version=1.11.0
 revision=1
 build_style=meson
 configure_args="--wrap-mode=nofallback -Doptimization=s -Db_lto=true
- -Dbackend-x11=disabled -Dbackend-wayland=enabled"
+ -Dbackend-x11=disabled -Dbackend-wayland=enabled
+ -Dplugin-alsa=disabled -Dplugin-mpd=disabled -Dplugin-mpris=disabled
+ -Dplugin-pulse=disabled -Dplugin-backlight=enabled -Dplugin-battery=enabled
+ -Dplugin-pipewire=enabled"
 hostmakedepends="flex pkg-config scdoc wayland-devel"
-makedepends="alsa-lib-devel eudev-libudev-devel libyaml-devel pixman-devel
- fcft-devel json-c-devel libmpdclient-devel basu-devel tllist wayland-devel
- wayland-protocols pipewire-devel"
+makedepends="eudev-libudev-devel libyaml-devel pixman-devel fcft-devel
+ json-c-devel tllist wayland-devel wayland-protocols pipewire-devel"
 checkdepends="xvfb-run liberation-fonts-ttf"
 short_desc="Modular status panel for Wayland"
 maintainer="rnicro <nocontact@nomail.org>"
