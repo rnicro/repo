@@ -1,4 +1,3 @@
-# Template file for 'tofi'
 pkgname=tofi
 version=0.9.1
 revision=1
@@ -15,11 +14,9 @@ changelog="https://raw.githubusercontent.com/philj56/tofi/master/CHANGELOG.md"
 distfiles="https://github.com/philj56/tofi/archive/refs/tags/v${version}.tar.gz"
 checksum=dd55347b509af786f133def64f3a86f1db258b5e196de80e53d62827bdcc37bc
 
-# This binary is deliberately restricted to the reference CPU and musl ABI.
 archs="x86_64-musl"
 lib32disabled=yes
 
-# Meson's -Doptimization=s selects size optimization; these flags set the target CPU.
 CFLAGS+=" -march=skylake -fno-plt"
 
 # Void's tofi recipe requires the separate fts implementation on musl.

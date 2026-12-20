@@ -1,8 +1,7 @@
-# Template file for 'shoin'
 pkgname=shoin
 version=0.2.6
 revision=1
-_commit=47e9d61b479dec9526cd38f197cca36f06436980
+_tag=v${version}
 build_style=cargo
 make_check=no
 hostmakedepends="git"
@@ -15,14 +14,13 @@ archs="x86_64-musl"
 lib32disabled=yes
 RUSTFLAGS+=" -C target-cpu=skylake"
 
-# Fetch only the pinned release commit and its tree, not the repository history.
 do_fetch() {
 	rm -rf -- "${wrksrc}"
 	git init "${wrksrc}"
 	git -C "${wrksrc}" remote add origin https://github.com/nol00p/Shoin.git
-	git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
-	git -C "${wrksrc}" checkout --detach FETCH_HEAD
-	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
+	git -C "${wrksrc}" fetch --depth=1 origin "refs/tags/${_tag}:refs/tags/${_tag}"
+	git -C "${wrksrc}" checkout --detach "${_tag}"
+	test "$(git -C "${wrksrc}" describe --tags --exact-match HEAD)" = "${_tag}"
 }
 
 do_install() {

@@ -1,4 +1,3 @@
-# Template file for 'dwl'
 pkgname=dwl
 version=0.9
 revision=2
@@ -16,9 +15,6 @@ archs="x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -fno-plt"
 
-# Use Void's standard gnu-makefile helper to pass the complete toolchain
-# environment (including CC and CPPFLAGS). Its command-line assignments
-# override the upstream config.mk defaults during xbps-src builds.
 do_install() {
 	vbin dwl
 }

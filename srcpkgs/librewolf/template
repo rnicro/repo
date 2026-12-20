@@ -1,4 +1,3 @@
-# Template file for 'librewolf'
 pkgname=librewolf
 version=162.0.1
 revision=1
@@ -14,7 +13,6 @@ checksum=bd73aa4af5a317a8a138e7a7ae0930f410aabf562993be4729a4ad62ecef13a3
 
 lib32disabled=yes
 
-# Build for Void's x86_64-musl target.
 archs="x86_64-musl"
 
 _llvmver=23
@@ -120,9 +118,7 @@ post_patch() {
 
 do_build() {
 	export AS="${CC}"
-	# Target-specific build: Intel Skylake (i3-6100U).
-	# This package is intentionally meant for Skylake.
-	export CFLAGS="${CFLAGS:-} -march=skylake -fno-plt"
+		export CFLAGS="${CFLAGS:-} -march=skylake -fno-plt"
 	export CXXFLAGS="${CXXFLAGS:-} -march=skylake -fno-plt"
 	export RUSTFLAGS="${RUSTFLAGS:-} -C target-cpu=skylake"
 	export RUSTC_OPT_LEVEL=2
@@ -137,7 +133,6 @@ do_build() {
 	unset HOST_CXXFLAGS
 	export LDFLAGS="${LDFLAGS:-} -Wl,-rpath=/usr/lib/librewolf"
 
-	# CI persists this local object cache between runs via actions/cache.
 
 	if [ "$build_option_clang" ]; then
 		export CC=clang
@@ -246,7 +241,6 @@ do_build() {
 	ac_add_options --with-system-ffi
 	ac_add_options --with-system-jpeg
 	ac_add_options --with-system-libevent
-	# ac_add_options --with-system-libvpx
 	ac_add_options --with-system-nspr
 	ac_add_options --with-system-nss
 	ac_add_options --with-system-webp
@@ -263,7 +257,6 @@ do_build() {
 
 	mk_add_options MOZ_OBJDIR="${wrksrc}/obj"
 
-	# LibreWolf
 	MOZ_APP_REMOTINGNAME=librewolf
 	ac_add_options --disable-default-browser-agent
 	ac_add_options --enable-rust-simd
@@ -433,7 +426,6 @@ do_install() {
 	DESTDIR="$DESTDIR" ./mach install
 
 	vinstall ${FILESDIR}/vendor.js 644 usr/lib/librewolf/browser/defaults/preferences
-	# Install the primary chrome stylesheet for newly created browser profiles.
 	vinstall ${FILESDIR}/userChrome.css 644 usr/lib/librewolf/browser/defaults/profile/chrome
 	vinstall ${FILESDIR}/librewolf.desktop 644 /usr/share/applications/
 
