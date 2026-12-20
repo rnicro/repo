@@ -17,7 +17,7 @@ rc*) distfiles="https://git.kernel.org/torvalds/t/linux-${version%.*}-${version#
 	fi
 esac
 
-checksum="0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc34ae
+checksum="87363c24f10e06321eb362765521094e94471f6bff8bce2d6b3e40f39f004953
  433a91c26996e24831ce8524a755ead152493adc8e3c50398b709775dd53d444"
 
 python_version=3
