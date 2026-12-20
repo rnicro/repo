@@ -1,6 +1,6 @@
 # Template file for 'linux7.3'
 pkgname=linux7.3
-version=7.3.9
+version=7.3.10
 revision=1
 short_desc="Linux kernel and modules (${version%.*} series)"
 maintainer="rnicro <nocontact@nomail.org>"
@@ -18,7 +18,7 @@ rc*) distfiles="https://git.kernel.org/torvalds/t/linux-${version%.*}-${version#
 esac
 
 checksum="0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc34ae
- de88e42186c6c93eef0a79ee6893fd3516c1094664be347a7cc04c323c66914c"
+ 433a91c26996e24831ce8524a755ead152493adc8e3c50398b709775dd53d444"
 
 python_version=3
 
@@ -110,7 +110,7 @@ do_configure() {
 
 	# Always use our revision to CONFIG_LOCALVERSION to match our pkg version.
 	sed -i -e "s|^\(CONFIG_LOCALVERSION=\).*|\1\"_${revision}\"|" .config
-	bash ${FILESDIR}/validate-config.sh .config
+	sh ${FILESDIR}/validate-config.sh .config
 }
 
 do_build() {
