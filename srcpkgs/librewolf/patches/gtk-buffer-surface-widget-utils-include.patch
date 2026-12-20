@@ -1,7 +1,7 @@
 diff --git a/widget/gtk/BufferSurface.cpp b/widget/gtk/BufferSurface.cpp
 --- a/widget/gtk/BufferSurface.cpp
 +++ b/widget/gtk/BufferSurface.cpp
-@@ -4,6 +4,7 @@
+@@ -4,5 +4,6 @@
  
  #include "BufferSurface.h"
 +#include "mozilla/WidgetUtilsGtk.h"
