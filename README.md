@@ -24,6 +24,7 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [wawa](srcpkgs/wawa/) | Simple Wayland wallpaper setter |
 | [wlroots0.20](srcpkgs/wlroots0.20/) | Modular Wayland compositor library |
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
+| [yambar](srcpkgs/yambar/) | Modular Wayland status panel |
 
 ## Target
 
