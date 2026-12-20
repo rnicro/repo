@@ -2,7 +2,7 @@
 pkgname=shoin
 version=0.2.6
 revision=1
-_commit=47e9d61b479dec9526cd38f197cca36f06436980
+_commit=38376f1b27ecaac080e96e26c5cc3505bf935b04
 build_style=cargo
 make_check=no
 hostmakedepends="git"
