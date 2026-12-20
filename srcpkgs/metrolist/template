@@ -1,0 +1,14 @@
+# Template file for 'metrolist'
+pkgname=metrolist
+version=14.2.0
+revision=1
+short_desc="Material Design YouTube Music desktop client"
+maintainer="rnicro <nocontact@nomail.org>"
+license="GPL-3.0-only"
+homepage="https://github.com/MetrolistGroup/Metrolist"
+
+# The current Linux x86_64 release is an AppImage built for glibc. No
+# musl-compatible desktop artifact or supported musl build is published.
+# Keep the release tracked but prevent a non-runnable package being produced.
+archs="x86_64-musl"
+broken="upstream Linux desktop artifact is glibc-targeted; musl support is unverified"
