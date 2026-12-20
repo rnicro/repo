@@ -23,7 +23,8 @@ hostmakedepends="unzip zip pkg-config perl python3 yasm rust
  cargo rust-sccache llvm${_llvmver} clang${_llvmver} clang${_llvmver}-devel lld${_llvmver} nodejs cbindgen nasm which
  tar xz $(vopt_if pgo 'xvfb-run dbus mesa-dri vulkan-loader pciutils')
  $(vopt_if wasi wasi-sdk)"
-makedepends="nss-devel libjpeg-turbo-devel gtk+3-devel
+# Linux MIDI support still probes ALSA when Cubeb audio backends are disabled.
+makedepends="alsa-lib-devel nss-devel libjpeg-turbo-devel gtk+3-devel
  pixman-devel libevent-devel libnotify-devel libwebp-devel
  rust-std
  freetype-devel $(vopt_if wasi wasi-sdk)
