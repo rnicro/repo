@@ -19,16 +19,12 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
 | [yambar](srcpkgs/yambar/) | Modular Wayland status panel |
 
-Only packages in this table are wired into the build workflow. Historical or unmaintained templates remain under `srcpkgs/` for reference and are excluded from the workflow and manual build helper.
-
-## Metrolist
-
-The upstream Linux desktop release (`14.2.0`) is a glibc-targeted AppImage. Its template is retained at [srcpkgs/metrolist](srcpkgs/metrolist/) but marked broken until a musl-compatible desktop build is available.
+*all packages are not listed because they are stale or not maintained.
 
 ## Target
 
 Packages target the Intel Core i3-6100U (Skylake) on Void Linux `x86_64-musl`.
 
-Where supported, packages use `-march=skylake`. The custom `linux7.3` kernel configuration and tuning target the Intel Skylake reference hardware.
+Packages using `-march=skylake`. The custom `linux7.3` kernel configuration and system tuning target the `target device`.
 
 See the [device profile](docs/target-device.md) for hardware-specific details.
