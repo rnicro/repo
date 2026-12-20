@@ -1,0 +1,27 @@
+# Template file for 'sfwbar'
+pkgname=sfwbar
+version=1.0_beta17
+revision=1
+build_style=meson
+configure_args="-Doptimization=s -Db_lto=true
+ -Dbluez=enabled -Dpipewire=enabled -Dpulse=enabled -Dxkb=enabled"
+hostmakedepends="pkg-config wayland-devel"
+makedepends="gtk+3-devel gtk-layer-shell-devel json-c-devel libglib-devel
+ libxkbcommon-devel pipewire-devel pulseaudio-devel wayland-devel
+ wayland-protocols"
+depends="python3"
+short_desc="Flexible taskbar for Wayland compositors"
+maintainer="rnicro <nocontact@nomail.org>"
+license="GPL-3.0-only"
+homepage="https://github.com/LBCrion/sfwbar"
+changelog="https://github.com/LBCrion/sfwbar/releases"
+distfiles="https://github.com/LBCrion/sfwbar/archive/refs/tags/v${version}.tar.gz"
+checksum=a4915bc7dd0873c45d0d6b01b070e39a91fd16cfadf730d6a9e48db68a8cd09e
+
+archs="x86_64-musl"
+lib32disabled=yes
+CFLAGS+=" -march=skylake -fno-plt"
+
+post_install() {
+	vlicense LICENSE
+}
