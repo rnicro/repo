@@ -1,4 +1,3 @@
-# Template file for 'wlroots0.20'
 pkgname=wlroots0.20
 version=0.20.3
 revision=1
@@ -20,8 +19,7 @@ homepage="https://gitlab.freedesktop.org/wlroots/wlroots"
 distfiles="${homepage}/-/releases/${version}/downloads/wlroots-${version}.tar.gz"
 checksum=461111b1642392c274d09b661147ed53e71e557c096ff63c9ff1ee1831b9fb62
 
-# Skylake / musl target. Build only the DRM + libinput Wayland stack:
-# no X11 backend, Xwayland, XCB helpers, Vulkan renderer, or examples.
+# Disable X11, Xwayland, and Vulkan; build the DRM + libinput Wayland stack only.
 archs="x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -fno-plt"
