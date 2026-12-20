@@ -11,7 +11,7 @@
 }
 
 #navigator-toolbox {
-	/* Strip CSD window buttons & drag spacers for dwl. */
+	/* Hide window controls and drag spacers in the tab strip. */
 	.titlebar-spacer,
 	.titlebar-buttonbox-container {
 		display: none !important;
