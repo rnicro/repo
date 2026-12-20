@@ -80,7 +80,6 @@ jobs:
         working-directory: void-packages
         run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      # Static xbps tools run on the host and are shared across packages.
       - name: Restore shared xbps-static cache
         id: xbps-static-cache
         uses: actions/cache@v6
@@ -111,7 +110,6 @@ jobs:
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
 
-      # The downloaded package, binpkgs and compiler caches are target-specific.
       - name: Restore shared XBPS package and compiler caches
         uses: actions/cache@v6
         with:
@@ -183,7 +181,6 @@ jobs:
         working-directory: void-packages
         run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      # Static xbps tools are downloaded once and reused by all musl package builds.
       - name: Restore shared xbps-static cache
         id: xbps-static-cache
         uses: actions/cache@v6
@@ -226,9 +223,6 @@ jobs:
           restore-keys: |
             xbps-sources-${{ runner.os }}-${{ matrix.package }}-
 
-      # Cache downloaded binary packages (for example gcc), local XBPS builds, and compiler objects.
-      # The broad restore prefix is shared by every package. Serial matrix jobs let each completed
-      # job save its additions before the next package starts, so all package builds reuse the cache.
       - name: Restore shared XBPS package and compiler caches
         id: xbps-shared-cache
         uses: actions/cache@v6
@@ -241,7 +235,7 @@ jobs:
           restore-keys: |
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
-      # Keep Cargo and sccache caches package-scoped; wlroots0.20 is not a Rust package.
+      # Restore the Cargo cache only for packages that build with Rust.
       - name: Restore package-scoped Rust cache
         if: ${{ contains(fromJSON('["shoin"]'), matrix.package) }}
         uses: actions/cache@v6
@@ -268,8 +262,7 @@ jobs:
           PACKAGE: ${{ matrix.package }}
         run: bash maint/build-package.sh "$PACKAGE" "$GITHUB_WORKSPACE/void-packages"
 
-      # Publish only this matrix package's current outputs (including kernel headers),
-      # not stale package versions retained in the shared local repository cache.
+      # Upload only this package's outputs, excluding stale versions from the shared cache.
       - name: Upload compiled XBPS packages
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
