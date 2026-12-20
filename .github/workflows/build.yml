@@ -13,19 +13,12 @@ on:
           - all
           - aria2
           - brightnessctl
-          - dwl
           - foot
           - fuzzel
           - labwc
           - librewolf
           - linux7.3
-          - manuscript
-          - noctalia
-          - scribe
-          - sfwbar
           - shoin
-          - tofi
-          - velotype
           - wawa
           - wlroots0.20
           - wlsunset
@@ -139,11 +132,11 @@ jobs:
       # Seed the local binary repository with the custom wlroots build before
       # compositor jobs restore the shared hostdir/binpkgs cache.
       - name: Build custom wlroots for compositor packages
-        if: ${{ inputs.package == 'all' || inputs.package == 'dwl' || inputs.package == 'labwc' }}
+        if: ${{ inputs.package == 'all' || inputs.package == 'labwc' }}
         run: bash maint/build-package.sh wlroots0.20 "$GITHUB_WORKSPACE/void-packages"
 
       - name: Upload custom wlroots packages
-        if: ${{ inputs.package == 'all' || inputs.package == 'dwl' || inputs.package == 'labwc' }}
+        if: ${{ inputs.package == 'all' || inputs.package == 'labwc' }}
         uses: actions/upload-artifact@v7
         with:
           name: wlroots0.20-musl
@@ -162,7 +155,7 @@ jobs:
       max-parallel: 1
       # wlroots0.20 is built once in prepare for "all" and compositor-only selections.
       matrix:
-        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","dwl","foot","fuzzel","labwc","librewolf","linux7.3","manuscript","noctalia","scribe","sfwbar","shoin","tofi","velotype","wawa","wlsunset","yambar"]' || format('["{0}"]', inputs.package)) }}
+        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel","labwc","librewolf","linux7.3","shoin","wawa","wlsunset","yambar"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
@@ -225,7 +218,7 @@ jobs:
 
       # Git-pinned packages fetch their exact commit directly; they do not use this archive cache.
       - name: Restore package source cache
-        if: ${{ !contains(fromJSON('["shoin","scribe","manuscript","wawa"]'), matrix.package) }}
+        if: ${{ !contains(fromJSON('["shoin","wawa"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/sources
@@ -250,7 +243,7 @@ jobs:
 
       # Keep Cargo and sccache caches package-scoped; wlroots0.20 is not a Rust package.
       - name: Restore package-scoped Rust cache
-        if: ${{ contains(fromJSON('["velotype","shoin","scribe","manuscript"]'), matrix.package) }}
+        if: ${{ contains(fromJSON('["shoin"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/cargo
