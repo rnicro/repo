@@ -1,0 +1,10 @@
+diff --git a/widget/gtk/BufferSurface.cpp b/widget/gtk/BufferSurface.cpp
+--- a/widget/gtk/BufferSurface.cpp
++++ b/widget/gtk/BufferSurface.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include "BufferSurface.h"
++#include "mozilla/WidgetUtilsGtk.h"
+ 
+ #include <errno.h>
+ #include <libdrm/drm_fourcc.h>
