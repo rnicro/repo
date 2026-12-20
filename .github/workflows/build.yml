@@ -213,7 +213,7 @@ jobs:
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
 
-      # Git-pinned packages fetch their exact commit directly; they do not use this archive cache.
+      # Git-pinned sources fetch their selected ref directly; they do not use this archive cache.
       - name: Restore package source cache
         if: ${{ !contains(fromJSON('["shoin","wawa"]'), matrix.package) }}
         uses: actions/cache@v6
