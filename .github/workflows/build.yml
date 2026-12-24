@@ -19,7 +19,15 @@ on:
           - librewolf
           - linux7.3
           - mew
+          - muguk
           - shoin
+          - swayidle
+          - tsubu
+          - wgamma
+          - widle
+          - wlock
+          - wob
+          - wtw
           - wawa
           - wlroots0.20
           - wlsunset
@@ -154,7 +162,7 @@ jobs:
       max-parallel: 1
       # wlroots0.20 is built once in prepare for "all" and compositor-only selections.
       matrix:
-        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel","labwc","librewolf","linux7.3","mew","shoin","wawa","wlsunset","yambar"]' || format('["{0}"]', inputs.package)) }}
+        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel","labwc","librewolf","linux7.3","mew","muguk","shoin","swayidle","tsubu","wawa","wgamma","widle","wlock","wlsunset","wob","wtw","yambar"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
@@ -216,7 +224,7 @@ jobs:
 
       # Git-pinned sources fetch their selected ref directly; they do not use this archive cache.
       - name: Restore package source cache
-        if: ${{ !contains(fromJSON('["mew","shoin","wawa"]'), matrix.package) }}
+        if: ${{ !contains(fromJSON('["mew","muguk","shoin","tsubu","wawa","wgamma","widle","wlock","wtw"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/sources
