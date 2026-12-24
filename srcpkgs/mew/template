@@ -1,5 +1,5 @@
 pkgname=mew
-version=1.0-unstable-2026-03-18
+version=1.0.20260318
 revision=1
 _commit=98dea211e634ccc2f75b4dae09fc2705666c6322
 wrksrc="${pkgname}-${_commit}"
