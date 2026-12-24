@@ -13,7 +13,7 @@ maintainer="rnicro <nocontact@nomail.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/SimoHypers/limusic"
 
-archs="x86_64-musl"
+archs="x86_64"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -fno-plt"
 RUSTFLAGS+=" -C target-cpu=skylake"
