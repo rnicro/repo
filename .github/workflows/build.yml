@@ -256,6 +256,15 @@ jobs:
           restore-keys: |
             xbps-cargo-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ matrix.package }}-
 
+      - name: Restore Limusic frontend package cache
+        if: ${{ matrix.package == 'limusic' }}
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/share/pnpm/store
+          key: xbps-pnpm-${{ runner.os }}-${{ hashFiles('srcpkgs/limusic/template') }}-${{ github.run_id }}
+          restore-keys: |
+            xbps-pnpm-${{ runner.os }}-${{ hashFiles('srcpkgs/limusic/template') }}-
+
       # LibreWolf uses /host/sccache; optional PGO training uses /host/pgo-cache inside xbps-src.
       - name: Restore LibreWolf compiler and PGO caches
         if: ${{ matrix.package == 'librewolf' }}
