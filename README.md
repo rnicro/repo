@@ -12,9 +12,7 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [fuzzel](srcpkgs/fuzzel/) | Wayland-native application launcher and fuzzy finder |
 | [labwc](srcpkgs/labwc/) | Wayland window-stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser |
-| [limusic](srcpkgs/limusic/) | Native Rust/Tauri YouTube Music desktop client |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
-| [metrolist](srcpkgs/metrolist/) | Material Design YouTube Music desktop client (glibc x86_64 only) |
 | [mew](srcpkgs/mew/) | Efficient dmenu-like dynamic menu for Wayland |
 | [muguk](srcpkgs/muguk/) | Minimal MuPDF document reader for Wayland |
 | [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
