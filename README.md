@@ -33,17 +33,9 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 
 *Not every template is listed here: stale or unmaintained packages are omitted.
 
-## Packaging notes
-
-- **Metrolist** is an upstream glibc x86_64 AppImage. This template pins glibc 2.39+ as its conservative runtime floor, and it is intentionally excluded from the musl Actions matrix. Build it only against a glibc `x86_64` Void build tree with `XBPS_TARGET_ARCH=x86_64 bash maint/build-package.sh metrolist /path/to/void-packages`.
-- **Limusic** is a glibc `x86_64` exception and is excluded from the musl Actions matrix. It is built from its pinned Rust/Tauri source release; stable v1.5.0 pins V8 130.0.7, whose published Linux static archive is GNU/glibc rather than musl. It links to system WebKitGTK 4.1 and mpv libraries. Build it with `XBPS_TARGET_ARCH=x86_64 bash maint/build-package.sh limusic /path/to/void-packages`.
-- **Ume** uses `custom:personal-use` as local package metadata because the pinned upstream snapshot has no license file or redistribution grant. That label does not relicense the source or grant redistribution rights; keep the resulting package private unless upstream permission is obtained.
-- **wlock** is installed setuid-root by upstream so it can read the shadow file. Review this privilege requirement before installing.
-- **tsubu**, **wgamma** and **wtw** package their upstream license files; their precise SPDX identifiers have not been confirmed.
-
 ## Target
 
-Most templates target the Intel Core i3-6100U (Skylake) on Void Linux `x86_64-musl`. Limusic and Metrolist are glibc `x86_64` exceptions described above.
+Packages target the Intel Core i3-6100U (Skylake) on Void Linux `x86_64-musl`.
 
 Packages use `-march=skylake` where supported. The custom `linux7.3` kernel configuration and system tuning target the `target device`.
 
