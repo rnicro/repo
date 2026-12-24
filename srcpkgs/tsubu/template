@@ -5,7 +5,7 @@ _commit=cd2a91dab093db40964c5cd23a8649ebf8ed9f9e
 build_style=gnu-makefile
 make_use_env=yes
 hostmakedepends="git pkg-config wayland-devel wayland-protocols"
-makedepends="wayland-devel wayland-protocols fcft-devel pixman-devel"
+makedepends="wayland-devel wayland-protocols fcft-devel pixman-devel libxkbcommon-devel"
 depends="virtual?font:monospace"
 # Upstream provides a license file; its specific license identifier is not confirmed.
 short_desc="Daemonless one-shot notifications for Wayland"

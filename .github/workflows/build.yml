@@ -15,6 +15,7 @@ on:
           - brightnessctl
           - foot
           - fuzzel
+          - labdock
           - labwc
           - librewolf
           - linux7.3
@@ -159,7 +160,7 @@ jobs:
       max-parallel: 1
       # Built in prepare for "all" and labwc selections.
       matrix:
-        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel","labwc","librewolf","linux7.3","mew","muguk","shoin","swayidle","tsubu","ume","wawa","wgamma","widle","wlock","wlsunset","wob","wtw","yambar"]' || format('["{0}"]', inputs.package)) }}
+        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel","labdock","labwc","librewolf","linux7.3","mew","muguk","shoin","swayidle","tsubu","ume","wawa","wgamma","widle","wlock","wlsunset","wob","wtw","yambar"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
@@ -217,7 +218,7 @@ jobs:
 
       # Pinned Git sources bypass the archive cache.
       - name: Restore package source cache
-        if: ${{ !contains(fromJSON('["mew","muguk","shoin","tsubu","ume","wawa","wgamma","widle","wlock","wtw"]'), matrix.package) }}
+        if: ${{ !contains(fromJSON('["labdock","mew","muguk","shoin","tsubu","ume","wawa","wgamma","widle","wlock","wtw"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/sources
@@ -237,7 +238,7 @@ jobs:
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
       - name: Restore package-scoped Rust cache
-        if: ${{ contains(fromJSON('["shoin"]'), matrix.package) }}
+        if: ${{ contains(fromJSON('["labdock","shoin"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/cargo
