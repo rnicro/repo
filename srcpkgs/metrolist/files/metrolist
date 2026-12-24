@@ -1,2 +1,3 @@
 #!/bin/sh
+export METROLIST_LAUNCHER=/usr/bin/metrolist
 exec /usr/libexec/metrolist/metrolist.AppImage --appimage-extract-and-run "$@"
