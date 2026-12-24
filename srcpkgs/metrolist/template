@@ -2,7 +2,7 @@ pkgname=metrolist
 version=14.2.0
 revision=1
 build_style=fetch
-depends="glibc>=2.39 libwebkit2gtk41 libsecret dbus pipewire>=1.2.7"
+depends="glibc>=2.39 libwebkit2gtk41 libsecret dbus"
 short_desc="Material Design YouTube Music desktop client"
 maintainer="rnicro <nocontact@nomail.org>"
 license="GPL-3.0-only"
