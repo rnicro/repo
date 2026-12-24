@@ -4,7 +4,11 @@ set -euo pipefail
 repo_root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 package="${1:-}"
 void_packages="${2:-"$repo_root/../void-packages"}"
-target_arch="${XBPS_TARGET_ARCH:-x86_64-musl}"
+default_target_arch="x86_64-musl"
+if [[ "$package" == metrolist ]]; then
+  default_target_arch="x86_64"
+fi
+target_arch="${XBPS_TARGET_ARCH:-$default_target_arch}"
 dist_dir="${DIST_DIR:-$repo_root/dist}"
 
 if [[ "$void_packages" != /* ]]; then
@@ -13,19 +17,25 @@ if [[ "$void_packages" != /* ]]; then
 fi
 
 usage() {
-  echo "Usage: XBPS_TARGET_ARCH=x86_64-musl bash maint/build-package.sh <package> [void-packages-directory]" >&2
+  echo "Usage: [XBPS_TARGET_ARCH=x86_64-musl] bash maint/build-package.sh <package> [void-packages-directory]" >&2
+  echo "Metrolist is glibc-only and requires XBPS_TARGET_ARCH=x86_64." >&2
   exit 2
 }
 
 case "$package" in
-  aria2|brightnessctl|foot|fuzzel|labwc|librewolf|linux7.3|mew|muguk|shoin|swayidle|tsubu|wawa|wgamma|widle|wlock|wlroots0.20|wlsunset|wob|wtw|yambar) ;;
+  aria2|brightnessctl|foot|fuzzel|labwc|librewolf|limusic|linux7.3|metrolist|mew|muguk|shoin|swayidle|tsubu|ume|wawa|wgamma|widle|wlock|wlroots0.20|wlsunset|wob|wtw|yambar) ;;
   *) usage ;;
 esac
 
-case "$target_arch" in
-  x86_64-musl) ;;
+case "$package:$target_arch" in
+  metrolist:x86_64) ;;
+  metrolist:*)
+    echo "Metrolist requires the glibc x86_64 target; it cannot be built for musl." >&2
+    exit 1
+    ;;
+  *:x86_64-musl) ;;
   *)
-    echo "Unsupported target: $target_arch (only x86_64-musl is supported)." >&2
+    echo "Unsupported target: $target_arch (musl packages require x86_64-musl)." >&2
     exit 1
     ;;
 esac
