@@ -1,0 +1,35 @@
+pkgname=mew
+version=1.0-unstable-2026-03-18
+revision=1
+_commit=98dea211e634ccc2f75b4dae09fc2705666c6322
+wrksrc="${pkgname}-${_commit}"
+build_style=gnu-makefile
+make_use_env=yes
+make_install_args="PREFIX=/usr"
+hostmakedepends="git pkg-config wayland-devel wayland-protocols"
+makedepends="fcft-devel libxkbcommon-devel pixman-devel
+ wayland-devel wayland-protocols"
+short_desc="Efficient dynamic menu for Wayland"
+maintainer="rnicro <nocontact@nomail.org>"
+license="MIT"
+homepage="https://codeberg.org/sewn/mew"
+
+archs="x86_64-musl"
+lib32disabled=yes
+
+CFLAGS+=" -march=skylake -fno-plt -Wno-error=incompatible-pointer-types"
+
+# Pin the upstream source snapshot so builds do not track a moving branch.
+do_fetch() {
+	rm -rf -- "${wrksrc}"
+	git init "${wrksrc}"
+	git -C "${wrksrc}" remote add origin https://codeberg.org/sewn/mew.git
+	git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
+	git -C "${wrksrc}" checkout --detach FETCH_HEAD
+	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
+}
+
+post_install() {
+	vlicense LICENSE
+	vdoc README.md
+}
