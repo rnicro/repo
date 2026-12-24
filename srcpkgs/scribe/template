@@ -1,10 +1,10 @@
 pkgname=scribe
-version=0.3.54
+version=0.4.0
 revision=1
-_commit=6de9bedb0a5099428c2efce4c24e5a786ec4a1c9
+_commit=fac6def00b0c9422f1cd15c97f43b06d19f1dda5
 build_style=cargo
 make_check=no
-hostmakedepends="git pkg-config gettext"
+hostmakedepends="git pkg-config gettext glib-devel"
 makedepends="gtk4-devel libadwaita-devel gtksourceview5-devel
  enchant2-devel gettext-devel"
 short_desc="Native GNOME Markdown editor with live rendering"

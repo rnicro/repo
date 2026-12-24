@@ -19,7 +19,7 @@ homepage="https://gitlab.freedesktop.org/wlroots/wlroots"
 distfiles="${homepage}/-/releases/${version}/downloads/wlroots-${version}.tar.gz"
 checksum=461111b1642392c274d09b661147ed53e71e557c096ff63c9ff1ee1831b9fb62
 
-# Disable X11, Xwayland, and Vulkan; build the DRM + libinput Wayland stack only.
+# DRM/libinput with GLES2; no X11 or Xwayland.
 archs="x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -fno-plt"

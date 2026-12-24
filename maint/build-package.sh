@@ -13,22 +13,19 @@ if [[ "$void_packages" != /* ]]; then
 fi
 
 usage() {
-  echo "Usage: XBPS_TARGET_ARCH=x86_64-musl bash maint/build-package.sh <package> [void-packages-directory]" >&2
+  echo "Usage: [XBPS_TARGET_ARCH=x86_64-musl] bash maint/build-package.sh <package> [void-packages-directory]" >&2
   exit 2
 }
 
 case "$package" in
-  aria2|brightnessctl|foot|fuzzel|labwc|librewolf|linux7.3|mew|shoin|wawa|wlroots0.20|wlsunset|yambar) ;;
+  aria2|brightnessctl|foot|fuzzel|labwc|librewolf|linux7.3|mew|muguk|shoin|swayidle|tsubu|ume|wawa|wgamma|widle|wlock|wlroots0.20|wlsunset|wob|wtw|yambar) ;;
   *) usage ;;
 esac
 
-case "$target_arch" in
-  x86_64-musl) ;;
-  *)
-    echo "Unsupported target: $target_arch (only x86_64-musl is supported)." >&2
-    exit 1
-    ;;
-esac
+if [[ "$target_arch" != x86_64-musl ]]; then
+  echo "Unsupported target: $target_arch (all packages require x86_64-musl)." >&2
+  exit 1
+fi
 if [[ ! -x "$void_packages/xbps-src" ]]; then
   echo "Void build tree not found: $void_packages" >&2
   echo "Clone https://github.com/void-linux/void-packages.git first." >&2

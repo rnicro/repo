@@ -4,7 +4,7 @@ revision=1
 build_style=meson
 configure_args="--wrap-mode=nofallback -Doptimization=s -Db_lto=true
  -Dbackend-x11=disabled -Dbackend-wayland=enabled
- -Dplugin-alsa=disabled -Dplugin-mpd=disabled 
+ -Dplugin-alsa=disabled -Dplugin-mpd=disabled
  -Dplugin-pulse=disabled -Dplugin-backlight=enabled -Dplugin-battery=enabled
  -Dplugin-pipewire=enabled"
 hostmakedepends="flex pkg-config scdoc wayland-devel"
