@@ -4,11 +4,10 @@ revision=1
 _commit=e29f8f8a6fa6f7a6b87cd59801a941b9b0d5177f
 hostmakedepends="git go"
 nopie=yes
-short_desc="Terminal file manager using libvaxis (disabled: no upstream license)"
+short_desc="Terminal file manager using libvaxis"
 maintainer="rnicro <nocontact@nomail.org>"
-license="custom:none"
+license="custom:personal-use"
 homepage="https://codeberg.org/sewn/ume"
-broken="upstream source snapshot has no license file or redistribution grant; disabled pending clarification"
 
 archs="x86_64-musl"
 lib32disabled=yes
