@@ -25,6 +25,3 @@ pref("privacy.resistFingerprinting", false);
 pref("privacy.fingerprintingProtection", true);
 pref("privacy.fingerprintingProtection.pbmode", true);
 pref("privacy.fingerprintingProtection.overrides", "+AllTargets,-CSSPrefersColorScheme");
-
-// Load the packaged userChrome.css in browser profiles.
-pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
