@@ -1,5 +1,5 @@
 pkgname=shoin
-version=0.2.6
+version=0.2.7
 revision=1
 _tag=v${version}
 build_style=cargo
