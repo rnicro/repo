@@ -13,6 +13,7 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [labwc](srcpkgs/labwc/) | Wayland window-stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
+| [mew](srcpkgs/mew/) | Efficient dmenu-like dynamic menu for Wayland |
 | [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
 | [wawa](srcpkgs/wawa/) | Simple Wayland wallpaper setter |
 | [wlroots0.20](srcpkgs/wlroots0.20/) | Modular Wayland compositor library |
