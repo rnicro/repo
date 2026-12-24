@@ -1,0 +1,50 @@
+pkgname=limusic
+version=1.5.0
+revision=1
+_commit=c25453066e3f32cfede4008d76f2443a374dff9c
+build_style=cargo
+make_check=no
+hostmakedepends="git cargo nodejs pnpm pkg-config cmake ninja clang python3 curl"
+makedepends="gtk+3-devel libwebkit2gtk41-devel mpv-devel openssl-devel
+ libayatana-appindicator-devel librsvg-devel libsecret-devel libxkbcommon-devel"
+depends="gtk+3 libwebkit2gtk41 mpv libayatana-appindicator libsecret"
+short_desc="Native Rust and Tauri YouTube Music desktop client"
+maintainer="rnicro <nocontact@nomail.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/SimoHypers/limusic"
+
+archs="x86_64-musl"
+lib32disabled=yes
+CFLAGS+=" -march=skylake -fno-plt"
+RUSTFLAGS+=" -C target-cpu=skylake"
+
+do_fetch() {
+	rm -rf -- "${wrksrc}"
+	git init "${wrksrc}"
+	git -C "${wrksrc}" remote add origin https://github.com/SimoHypers/limusic.git
+	git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
+	git -C "${wrksrc}" checkout --detach FETCH_HEAD
+	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
+}
+
+do_configure() {
+	cd "${wrksrc}/ui"
+	pnpm install --frozen-lockfile
+	pnpm build
+}
+
+do_build() {
+	cd "${wrksrc}"
+	# Rusty V8 and the Tauri dependency graph are memory-intensive; serialize the build.
+	export CARGO_BUILD_JOBS=1
+	cargo build --release --locked --target "${RUST_TARGET}" -p limusic-app
+}
+
+do_install() {
+	vinstall "${wrksrc}/target/${RUST_TARGET}/release/limusic-app" 755 usr/bin limusic
+	vinstall "${wrksrc}/src-tauri/icons/128x128.png" 644 \
+		usr/share/icons/hicolor/128x128/apps limusic.png
+	vinstall "${FILESDIR}/limusic.desktop" 644 usr/share/applications
+	vlicense "${wrksrc}/LICENSE"
+	vdoc "${wrksrc}/README.md"
+}
