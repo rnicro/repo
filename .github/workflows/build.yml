@@ -20,7 +20,6 @@ on:
           - linux7.3
           - limusic
           - mew
-          - metrolist
           - muguk
           - shoin
           - swayidle
