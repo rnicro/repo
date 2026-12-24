@@ -5,7 +5,7 @@ repo_root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 package="${1:-}"
 void_packages="${2:-"$repo_root/../void-packages"}"
 default_target_arch="x86_64-musl"
-if [[ "$package" == metrolist ]]; then
+if [[ "$package" == metrolist || "$package" == limusic ]]; then
   default_target_arch="x86_64"
 fi
 target_arch="${XBPS_TARGET_ARCH:-$default_target_arch}"
@@ -18,7 +18,7 @@ fi
 
 usage() {
   echo "Usage: [XBPS_TARGET_ARCH=x86_64-musl] bash maint/build-package.sh <package> [void-packages-directory]" >&2
-  echo "Metrolist is glibc-only and requires XBPS_TARGET_ARCH=x86_64." >&2
+  echo "Limusic and Metrolist are glibc-only and require XBPS_TARGET_ARCH=x86_64." >&2
   exit 2
 }
 
@@ -28,9 +28,9 @@ case "$package" in
 esac
 
 case "$package:$target_arch" in
-  metrolist:x86_64) ;;
-  metrolist:*)
-    echo "Metrolist requires the glibc x86_64 target; it cannot be built for musl." >&2
+  metrolist:x86_64|limusic:x86_64) ;;
+  metrolist:*|limusic:*)
+    echo "$package requires the glibc x86_64 target; it cannot be built for musl." >&2
     exit 1
     ;;
   *:x86_64-musl) ;;
