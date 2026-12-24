@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/libexec/metrolist/metrolist.AppImage --appimage-extract-and-run "$@"
