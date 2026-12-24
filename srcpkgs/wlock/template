@@ -1,0 +1,31 @@
+pkgname=wlock
+version=1.0.20250929
+revision=1
+_commit=c1d159a83391b11efbd85e76c30e8d39ae66e2dd
+build_style=gnu-makefile
+make_use_env=yes
+hostmakedepends="git pkg-config wayland-devel wayland-protocols"
+makedepends="libxkbcommon-devel wayland-devel wayland-protocols"
+# Upstream install uses mode 4755 (setuid root) to read the shadow file.
+short_desc="Minimal ext-session-lock-v1 screen locker"
+maintainer="rnicro <nocontact@nomail.org>"
+license="GPL-3.0-or-later"
+homepage="https://codeberg.org/sewn/wlock"
+
+archs="x86_64-musl"
+lib32disabled=yes
+CFLAGS+=" -march=skylake -fno-plt"
+
+do_fetch() {
+	rm -rf -- "${wrksrc}"
+	git init "${wrksrc}"
+	git -C "${wrksrc}" remote add origin https://codeberg.org/sewn/wlock.git
+	git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
+	git -C "${wrksrc}" checkout --detach FETCH_HEAD
+	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
+}
+
+post_install() {
+	vlicense LICENSE
+	vdoc README.md
+}
