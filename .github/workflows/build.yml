@@ -61,7 +61,6 @@ jobs:
           done < <(find maint -type f -name '*.sh' -print0)
           find srcpkgs -type f -name template -exec bash -n {} +
 
-
   prepare:
     name: Prepare build environment
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != 'none' }}
@@ -97,25 +96,22 @@ jobs:
           path: /opt/xbps
           key: xbps-static-${{ runner.os }}-x86_64-musl-v1
 
-      - name: Download xbps-static on cache miss
-        if: steps.xbps-static-cache.outputs.cache-hit != 'true'
+      - name: Set up xbps
+        env:
+          CACHE_HIT: ${{ steps.xbps-static-cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
-          mkdir -p /opt/xbps
-          curl --fail --location --retry 5 --retry-all-errors \
-            --connect-timeout 30 --max-time 300 \
-            --output /tmp/xbps-static.tar.xz \
-            https://repo-default.voidlinux.org/static/xbps-static-latest.x86_64-musl.tar.xz
-          tar -xJf /tmp/xbps-static.tar.xz -C /opt/xbps
-          rm -f /tmp/xbps-static.tar.xz
-
-      - name: Add cached xbps tools to PATH
-        run: |
+          if [[ "$CACHE_HIT" != "true" ]]; then
+            mkdir -p /opt/xbps
+            curl --fail --location --retry 5 --retry-all-errors \
+              --connect-timeout 30 --max-time 300 \
+              --output /tmp/xbps-static.tar.xz \
+              https://repo-default.voidlinux.org/static/xbps-static-latest.x86_64-musl.tar.xz
+            tar -xJf /tmp/xbps-static.tar.xz -C /opt/xbps
+            rm -f /tmp/xbps-static.tar.xz
+          fi
           test -x /opt/xbps/usr/bin/xbps-install
           echo "/opt/xbps/usr/bin" >> "$GITHUB_PATH"
-
-      - name: Allow rootless xbps-src user namespaces
-        run: |
           if [[ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
@@ -137,8 +133,7 @@ jobs:
           set -euo pipefail
           bash maint/check-updates.sh --download-cache "$GITHUB_WORKSPACE/void-packages"
 
-      # Seed the local binary repository with the custom wlroots build before
-      # compositor jobs restore the shared hostdir/binpkgs cache.
+      # Make the custom wlroots package available to labwc builds.
       - name: Build custom wlroots for compositor packages
         if: ${{ inputs.package == 'all' || inputs.package == 'labwc' }}
         run: bash maint/build-package.sh wlroots0.20 "$GITHUB_WORKSPACE/void-packages"
@@ -159,9 +154,9 @@ jobs:
     needs: [validate, prepare]
     strategy:
       fail-fast: false
-      # Serialize jobs so the shared musl package cache is updated one job at a time.
+      # Serialize jobs while updating the shared package cache.
       max-parallel: 1
-      # wlroots0.20 is built once in prepare for "all" and compositor-only selections.
+      # Built in prepare for "all" and labwc selections.
       matrix:
         package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel","labwc","librewolf","linux7.3","mew","muguk","shoin","swayidle","tsubu","ume","wawa","wgamma","widle","wlock","wlsunset","wob","wtw","yambar"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
@@ -198,32 +193,27 @@ jobs:
           path: /opt/xbps
           key: xbps-static-${{ runner.os }}-x86_64-musl-v1
 
-      - name: Download xbps-static on cache miss
-        if: steps.xbps-static-cache.outputs.cache-hit != 'true'
+      - name: Set up xbps
+        env:
+          CACHE_HIT: ${{ steps.xbps-static-cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
-          mkdir -p /opt/xbps
-          curl --fail --location --retry 5 --retry-all-errors \
-            --connect-timeout 30 --max-time 300 \
-            --output /tmp/xbps-static.tar.xz \
-            https://repo-default.voidlinux.org/static/xbps-static-latest.x86_64-musl.tar.xz
-          tar -xJf /tmp/xbps-static.tar.xz -C /opt/xbps
-          rm -f /tmp/xbps-static.tar.xz
-
-      - name: Add cached xbps tools to PATH
-        run: |
+          if [[ "$CACHE_HIT" != "true" ]]; then
+            mkdir -p /opt/xbps
+            curl --fail --location --retry 5 --retry-all-errors \
+              --connect-timeout 30 --max-time 300 \
+              --output /tmp/xbps-static.tar.xz \
+              https://repo-default.voidlinux.org/static/xbps-static-latest.x86_64-musl.tar.xz
+            tar -xJf /tmp/xbps-static.tar.xz -C /opt/xbps
+            rm -f /tmp/xbps-static.tar.xz
+          fi
           test -x /opt/xbps/usr/bin/xbps-install
           echo "/opt/xbps/usr/bin" >> "$GITHUB_PATH"
-
-      # xbps-src uses unprivileged user namespaces for its build chroot.
-      # Relax this host-only AppArmor restriction on the ephemeral runner only.
-      - name: Allow rootless xbps-src user namespaces
-        run: |
           if [[ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
 
-      # Git-pinned sources fetch their selected ref directly; they do not use this archive cache.
+      # Pinned Git sources bypass the archive cache.
       - name: Restore package source cache
         if: ${{ !contains(fromJSON('["mew","muguk","shoin","tsubu","ume","wawa","wgamma","widle","wlock","wtw"]'), matrix.package) }}
         uses: actions/cache@v6
@@ -245,7 +235,6 @@ jobs:
           restore-keys: |
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
-      # Restore the Cargo cache only for packages that build with Rust.
       - name: Restore package-scoped Rust cache
         if: ${{ contains(fromJSON('["shoin"]'), matrix.package) }}
         uses: actions/cache@v6
@@ -255,8 +244,7 @@ jobs:
           restore-keys: |
             xbps-cargo-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ matrix.package }}-
 
-
-      # LibreWolf uses /host/sccache; optional PGO training uses /host/pgo-cache inside xbps-src.
+      # LibreWolf uses sccache and PGO caches.
       - name: Restore LibreWolf compiler and PGO caches
         if: ${{ matrix.package == 'librewolf' }}
         uses: actions/cache@v6
@@ -273,7 +261,7 @@ jobs:
           PACKAGE: ${{ matrix.package }}
         run: bash maint/build-package.sh "$PACKAGE" "$GITHUB_WORKSPACE/void-packages"
 
-      # Upload only this package's outputs, excluding stale versions from the shared cache.
+      # Avoid uploading stale packages from the shared cache.
       - name: Upload compiled XBPS packages
         if: ${{ always() }}
         uses: actions/upload-artifact@v7

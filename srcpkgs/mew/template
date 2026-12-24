@@ -19,7 +19,6 @@ lib32disabled=yes
 
 CFLAGS+=" -march=skylake -fno-plt -Wno-error=incompatible-pointer-types"
 
-# Pin the upstream source snapshot so builds do not track a moving branch.
 do_fetch() {
 	rm -rf -- "${wrksrc}"
 	git init "${wrksrc}"

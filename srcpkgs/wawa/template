@@ -15,7 +15,6 @@ archs="x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -fno-plt"
 
-# Fetch only the pinned upstream commit and its tree, not the repository history.
 do_fetch() {
 	rm -rf -- "${wrksrc}"
 	git init "${wrksrc}"
