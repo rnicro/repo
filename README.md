@@ -13,7 +13,6 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [labwc](srcpkgs/labwc/) | Wayland window-stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
-| [mew](srcpkgs/mew/) | Efficient dmenu-like dynamic menu for Wayland |
 | [muguk](srcpkgs/muguk/) | Minimal MuPDF document reader for Wayland |
 | [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
 | [swayidle](srcpkgs/swayidle/) | Wayland idle management daemon |
@@ -29,11 +28,6 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [yambar](srcpkgs/yambar/) | Modular Wayland status panel |
 
 *Not every template is listed here: stale or unmaintained packages are omitted.
-
-**Packaging notes**
-- `wlock` is installed setuid-root by upstream so it can read the shadow file. Review this privilege requirement before installing it.
-- `tsubu`, `wgamma` and `wtw` install their upstream `LICENSE` files; their specific license identifiers have not yet been independently confirmed.
-- `ume` is retained as a disabled template only. Its supplied source snapshot has no license or redistribution grant, so it is excluded from builds and artifacts.
 
 ## Target
 
