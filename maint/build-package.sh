@@ -18,7 +18,7 @@ usage() {
 }
 
 case "$package" in
-  aria2|brightnessctl|foot|fuzzel|labwc|librewolf|linux7.3|shoin|wawa|wlroots0.20|wlsunset|yambar) ;;
+  aria2|brightnessctl|foot|fuzzel|labwc|librewolf|linux7.3|mew|shoin|wawa|wlroots0.20|wlsunset|yambar) ;;
   *) usage ;;
 esac
 
@@ -83,7 +83,7 @@ binpkgs_dir="$void_packages/hostdir/binpkgs"
 outputs=()
 for candidate in \
   "$binpkgs_dir/$package-${package_version}_${package_revision}.${target_arch}.xbps" \
-  "$binpkgs_dir/$package"-*-"${package_version}_${package_revision}.${target_arch}.xbps"; do
+  "$binpkgs_dir/$package"-*-" ${package_version}_${package_revision}.${target_arch}.xbps"; do
   [[ -f "$candidate" ]] && outputs+=("$candidate")
 done
 if (( ${#outputs[@]} == 0 )); then
