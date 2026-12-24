@@ -35,7 +35,7 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 
 ## Packaging notes
 
-- **Metrolist** is an upstream glibc x86_64 AppImage with a glibc 2.39+ requirement. It is intentionally excluded from the musl Actions matrix. Build it only against a glibc `x86_64` Void build tree.
+- **Metrolist** is an upstream glibc x86_64 AppImage with a glibc 2.39+ requirement. It is intentionally excluded from the musl Actions matrix. Build it only against a glibc `x86_64` Void build tree. Build it with `XBPS_TARGET_ARCH=x86_64 bash maint/build-package.sh metrolist /path/to/void-packages`.
 - **Limusic** is built from its pinned Rust/Tauri source release for `x86_64-musl`; it links to the system WebKitGTK 4.1 and mpv libraries rather than using an upstream AppImage.
 - **Ume** uses `custom:personal-use` as local package metadata because the pinned upstream snapshot has no license file or redistribution grant. That label does not relicense the source or grant redistribution rights; keep the resulting package private unless upstream permission is obtained.
 - **wlock** is installed setuid-root by upstream so it can read the shadow file. Review this privilege requirement before installing.
