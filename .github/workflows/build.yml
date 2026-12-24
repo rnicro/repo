@@ -18,7 +18,6 @@ on:
           - labwc
           - librewolf
           - linux7.3
-          - limusic
           - mew
           - muguk
           - shoin
@@ -164,7 +163,7 @@ jobs:
       max-parallel: 1
       # wlroots0.20 is built once in prepare for "all" and compositor-only selections.
       matrix:
-        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel","labwc","librewolf","limusic","linux7.3","mew","muguk","shoin","swayidle","tsubu","ume","wawa","wgamma","widle","wlock","wlsunset","wob","wtw","yambar"]' || format('["{0}"]', inputs.package)) }}
+        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel","labwc","librewolf","linux7.3","mew","muguk","shoin","swayidle","tsubu","ume","wawa","wgamma","widle","wlock","wlsunset","wob","wtw","yambar"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
@@ -226,7 +225,7 @@ jobs:
 
       # Git-pinned sources fetch their selected ref directly; they do not use this archive cache.
       - name: Restore package source cache
-        if: ${{ !contains(fromJSON('["limusic","mew","muguk","shoin","tsubu","ume","wawa","wgamma","widle","wlock","wtw"]'), matrix.package) }}
+        if: ${{ !contains(fromJSON('["mew","muguk","shoin","tsubu","ume","wawa","wgamma","widle","wlock","wtw"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/sources
@@ -248,7 +247,7 @@ jobs:
 
       # Restore the Cargo cache only for packages that build with Rust.
       - name: Restore package-scoped Rust cache
-        if: ${{ contains(fromJSON('["limusic","shoin"]'), matrix.package) }}
+        if: ${{ contains(fromJSON('["shoin"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/cargo
@@ -256,14 +255,6 @@ jobs:
           restore-keys: |
             xbps-cargo-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ matrix.package }}-
 
-      - name: Restore Limusic frontend package cache
-        if: ${{ matrix.package == 'limusic' }}
-        uses: actions/cache@v6
-        with:
-          path: ~/.local/share/pnpm/store
-          key: xbps-pnpm-${{ runner.os }}-${{ hashFiles('srcpkgs/limusic/template') }}-${{ github.run_id }}
-          restore-keys: |
-            xbps-pnpm-${{ runner.os }}-${{ hashFiles('srcpkgs/limusic/template') }}-
 
       # LibreWolf uses /host/sccache; optional PGO training uses /host/pgo-cache inside xbps-src.
       - name: Restore LibreWolf compiler and PGO caches
