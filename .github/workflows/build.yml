@@ -23,14 +23,14 @@ on:
           - shoin
           - swayidle
           - tsubu
+          - wawa
           - wgamma
           - widle
           - wlock
-          - wob
-          - wtw
-          - wawa
           - wlroots0.20
           - wlsunset
+          - wob
+          - wtw
           - yambar
 
 permissions:
