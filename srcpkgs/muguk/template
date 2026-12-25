@@ -8,7 +8,7 @@ export USE_SYSTEM_OPENJPEG=yes
 hostmakedepends="git pkg-config wayland-devel wayland-protocols"
 makedepends="wayland-devel wayland-protocols fcft-devel libxkbcommon-devel zlib-devel libopenjpeg2-devel freetype-devel harfbuzz-devel lcms2-devel"
 # MuPDF is vendored and linked statically by upstream.
-short_desc="Minimal MuPDF document reader for Wayland"
+short_desc="Minimal mouse-driven MuPDF document reader for Wayland"
 maintainer="rnicro <nocontact@nomail.org>"
 license="AGPL-3.0-or-later"
 homepage="https://codeberg.org/sewn/muguk"
