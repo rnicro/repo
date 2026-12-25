@@ -20,7 +20,7 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
 | [yambar](srcpkgs/yambar/) | Modular Wayland status panel |
 
-*Not every template is listed here: stale or unmaintained packages are omitted.*
+This is a curated overview, not a complete template list. The package set supported by automated builds and `maint/build-package.sh` is defined in [`maint/packages`](maint/packages).
 
 ## Target
 
