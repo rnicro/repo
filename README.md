@@ -15,12 +15,13 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
 | [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
 | [wawa](srcpkgs/wawa/) | Simple Wayland wallpaper setter |
+| [widle](srcpkgs/widle/) | Run a command upon becoming idle |
 | [wlock](srcpkgs/wlock/) | Minimal ext-session-lock screen locker |
 | [wlroots0.20](srcpkgs/wlroots0.20/) | Modular Wayland compositor library |
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
 | [yambar](srcpkgs/yambar/) | Modular Wayland status panel |
 
-This is a curated overview, not a complete template list. The package set supported by automated builds and `maint/build-package.sh` is defined in [`maint/packages`](maint/packages).
+*Not every template is listed here: stale or unmaintained packages are omitted.*
 
 ## Target
 

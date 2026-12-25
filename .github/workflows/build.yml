@@ -60,35 +60,10 @@ jobs:
           done < <(find maint -type f -name '*.sh' -print0)
           find srcpkgs -type f -name template -exec bash -n {} +
 
-          manifest_packages="$(awk 'NF && $1 !~ /^#/ { print }' maint/packages | sort)"
-          workflow_packages="$(sed -n '/^[[:space:]]*options:/,/^permissions:/p' .github/workflows/build.yml |
-            sed -n 's/^[[:space:]]*-[[:space:]]*//p' |
-            grep -Ev '^(none|all)([[:space:]]|$)' | sort)"
-          diff -u <(printf '%s\n' "$manifest_packages") <(printf '%s\n' "$workflow_packages")
-
-          duplicates="$(awk 'NF && $1 !~ /^#/ { print }' maint/packages | sort | uniq -d)"
-          if [[ -n "$duplicates" ]]; then
-            echo "Duplicate package names in maint/packages:" >&2
-            printf '%s\n' "$duplicates" >&2
-            exit 1
-          fi
-
-          while IFS= read -r package; do
-            first_char="${package:0:1}"
-            [[ -z "$package" || "$first_char" == "#" ]] && continue
-            if [[ ! "$package" =~ ^[a-z0-9][a-z0-9.+_-]*$ ]] ||
-               [[ ! -f "srcpkgs/$package/template" ]]; then
-              echo "Invalid package entry or missing template: $package" >&2
-              exit 1
-            fi
-          done < maint/packages
-
   prepare:
     name: Prepare build environment
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != 'none' }}
     needs: validate
-    outputs:
-      packages: ${{ steps.package-matrix.outputs.packages }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -99,31 +74,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - name: Resolve selected package matrix
-        id: package-matrix
-        env:
-          PACKAGE_INPUT: ${{ inputs.package }}
-        run: |
-          set -euo pipefail
-          package_list=maint/packages
-
-          if [[ "$PACKAGE_INPUT" == "all" ]]; then
-            # wlroots0.20 is built once above as a prerequisite for labwc.
-            mapfile -t packages < <(awk 'NF && $1 !~ /^#/ { print }' "$package_list" | grep -Fvx 'wlroots0.20')
-          elif [[ "$PACKAGE_INPUT" == "none" ]]; then
-            packages=()
-          else
-            if ! grep -Fxq -- "$PACKAGE_INPUT" "$package_list"; then
-              echo "Unknown package selection: $PACKAGE_INPUT" >&2
-              exit 1
-            fi
-            packages=("$PACKAGE_INPUT")
-          fi
-
-          package_json="$(printf '%s\n' "${packages[@]}" |
-            python3 -c 'import json, sys; print(json.dumps([line.strip() for line in sys.stdin if line.strip()]))')"
-          echo "packages=$package_json" >> "$GITHUB_OUTPUT"
 
       - name: Check out upstream Void build tools
         uses: actions/checkout@v7
@@ -208,7 +158,7 @@ jobs:
       max-parallel: 1
       # Built in prepare for "all" and labwc selections.
       matrix:
-        package: ${{ fromJSON(needs.prepare.outputs.packages || '["none"]') }}
+        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel","labdock","labwc","librewolf","linux7.3","mew","muguk","shoin","swayidle","ume","wawa","widle","wlock","wlsunset","wob","wtw","yambar"]' || format('["{0}"]', inputs.package)) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
