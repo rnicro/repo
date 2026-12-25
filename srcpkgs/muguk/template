@@ -32,9 +32,8 @@ do_build() {
 	local openjpeg_cflags
 	openjpeg_cflags=$(pkg-config --cflags libopenjp2)
 	test -n "${openjpeg_cflags}"
-	export CFLAGS="${CFLAGS:+${CFLAGS} }${openjpeg_cflags}"
 	export PREFIX=/usr prefix=/usr
-	${make_cmd} ${makejobs} ${make_build_args} ${make_build_target}
+	${make_cmd} ${makejobs} ${make_build_args} "CFLAGS=${CFLAGS:+${CFLAGS} }${openjpeg_cflags}" ${make_build_target}
 }
 
 do_install() {
