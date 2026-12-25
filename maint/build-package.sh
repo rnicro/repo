@@ -18,7 +18,7 @@ usage() {
 }
 
 case "$package" in
-  aria2|brightnessctl|foot|fuzzel|labdock|labwc|librewolf|linux7.3|mew|muguk|shoin|swayidle|ume|wawa|widle|wlock|wlroots0.20|wlsunset|wob|wtw|yambar) ;;
+  aria2|brightnessctl|foot|fuzzel|labwc|librewolf|linux7.3|shoin|wawa|wlock|wlroots0.20|wlsunset|yambar) ;;
   *) usage ;;
 esac
 
