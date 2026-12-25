@@ -21,7 +21,7 @@ do_fetch() {
 	rm -rf -- "${wrksrc}"
 	git init "${wrksrc}"
 	git -C "${wrksrc}" remote add origin https://codeberg.org/sewn/muguk.git
-	git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
+	git -c http.version=HTTP/1.1 -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
 	git -C "${wrksrc}" checkout --detach FETCH_HEAD
 	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
 	git -C "${wrksrc}" submodule update --init --recursive --depth=1
