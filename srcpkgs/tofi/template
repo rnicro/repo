@@ -4,8 +4,8 @@ revision=1
 build_style=meson
 configure_args="-Doptimization=s -Db_lto=true"
 hostmakedepends="scdoc pkg-config wayland-devel wayland-protocols"
-makedepends="freetype-devel cairo-devel pango-devel wayland-devel
- libxkbcommon-devel harfbuzz-devel"
+makedepends="cairo-devel freetype-devel harfbuzz-devel libxkbcommon-devel
+ pango-devel wayland-devel"
 short_desc="Tiny dynamic menu for Wayland"
 maintainer="rnicro <nocontact@nomail.org>"
 license="MIT"

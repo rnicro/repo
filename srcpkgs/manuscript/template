@@ -5,8 +5,8 @@ _commit=eb42691f16520b010ecae4a012cc46a940f9e5b6
 build_style=cargo
 make_check=no
 hostmakedepends="git pkg-config"
-makedepends="gtk4-devel libadwaita-devel gtksourceview5-devel
- libspelling-devel pango-devel oniguruma-devel"
+makedepends="gtk4-devel gtksourceview5-devel libadwaita-devel
+ libspelling-devel oniguruma-devel pango-devel"
 short_desc="GNOME-native Markdown reader and editor"
 maintainer="rnicro <nocontact@nomail.org>"
 license="GPL-3.0-or-later"

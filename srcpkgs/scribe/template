@@ -5,8 +5,8 @@ _commit=fac6def00b0c9422f1cd15c97f43b06d19f1dda5
 build_style=cargo
 make_check=no
 hostmakedepends="git pkg-config gettext glib-devel"
-makedepends="gtk4-devel libadwaita-devel gtksourceview5-devel
- enchant2-devel gettext-devel"
+makedepends="enchant2-devel gettext-devel gtk4-devel gtksourceview5-devel
+ libadwaita-devel"
 short_desc="Native GNOME Markdown editor with live rendering"
 maintainer="rnicro <nocontact@nomail.org>"
 license="AGPL-3.0-or-later"
