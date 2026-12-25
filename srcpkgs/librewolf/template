@@ -17,18 +17,18 @@ archs="x86_64-musl"
 
 _llvmver=23
 _wasi_llvmver=23
-hostmakedepends="unzip zip pkg-config perl python3 yasm rust
- cargo rust-sccache llvm${_llvmver} clang${_llvmver} clang${_llvmver}-devel lld${_llvmver} nodejs cbindgen nasm which
- tar xz $(vopt_if pgo 'xvfb-run dbus mesa-dri vulkan-loader pciutils')
+hostmakedepends="cargo cbindgen clang${_llvmver} clang${_llvmver}-devel lld${_llvmver} llvm${_llvmver}
+ nasm nodejs perl pkg-config python3 rust rust-sccache tar unzip which xz zip
+ $(vopt_if pgo 'dbus mesa-dri pciutils vulkan-loader xvfb-run')
  $(vopt_if wasi wasi-sdk)"
 # Linux MIDI support still probes ALSA when Cubeb audio backends are disabled.
-makedepends="alsa-lib-devel nss-devel libjpeg-turbo-devel gtk+3-devel
- pixman-devel libevent-devel libnotify-devel libwebp-devel
+makedepends="alsa-lib-devel freetype-devel gtk+3-devel libevent-devel
+ libjpeg-turbo-devel libnotify-devel libwebp-devel nss-devel pixman-devel
  rust-std
- freetype-devel $(vopt_if wasi wasi-sdk)
  $(vopt_if dbus dbus-glib-devel)
- $(vopt_if pulseaudio pulseaudio-devel)"
-depends="nss>=3.129 nspr>=4.39 desktop-file-utils hicolor-icon-theme pciutils libavcodec6 pipewire"
+ $(vopt_if pulseaudio pulseaudio-devel)
+ $(vopt_if wasi wasi-sdk)"
+depends="desktop-file-utils hicolor-icon-theme libavcodec6 nspr>=4.39 nss>=3.129 pciutils pipewire"
 
 build_options="dbus pulseaudio lto pgo clang wasi debug"
 build_options_default="dbus pulseaudio lto clang wasi"

@@ -29,8 +29,8 @@ noverifyrdeps=yes
 noshlibprovides=yes
 preserve=yes
 
-hostmakedepends="tar xz bc elfutils-devel flex gmp-devel kmod libmpc-devel
- pkg-config openssl-devel perl uboot-mkimage cpio pahole python3 zstd"
+hostmakedepends="bc cpio elfutils-devel flex gmp-devel kmod libmpc-devel
+ openssl-devel pahole perl pkg-config python3 tar uboot-mkimage xz zstd"
 
 _kernver="${version/rc/0-rc}_${revision}"
 triggers="kernel-hooks"

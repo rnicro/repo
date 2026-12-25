@@ -5,9 +5,8 @@ build_style=meson
 configure_args="-Doptimization=s -Db_lto=true
  -Dsvg-backend=resvg -Denable-cairo=disabled"
 hostmakedepends="pkg-config scdoc wayland-devel"
-makedepends="fcft-devel libresvg-devel libpng-devel
- libxkbcommon-devel pixman-devel tllist wayland-devel
- wayland-protocols"
+makedepends="fcft-devel libpng-devel libresvg-devel libxkbcommon-devel
+ pixman-devel tllist wayland-devel wayland-protocols"
 short_desc="Wayland-native application launcher and fuzzy finder"
 maintainer="rnicro <nocontact@nomail.org>"
 license="MIT"

@@ -5,11 +5,10 @@ _commit=07a24a9b5b953539dede8e61a1f7d9d0adbba590
 wrksrc="${pkgname}-${_commit}"
 build_style=cargo
 make_check=no
-hostmakedepends="pkg-config cmake clang wayland-protocols rust-sccache"
+hostmakedepends="clang cmake pkg-config rust-sccache wayland-protocols"
 # Wayland-only runtime: X11 headers and client libraries are intentionally absent.
-makedepends="fontconfig-devel freetype-devel openssl-devel
- libxkbcommon-devel wayland-devel
- MesaLib-devel libglvnd-devel vulkan-loader-devel"
+makedepends="fontconfig-devel freetype-devel libglvnd-devel libxkbcommon-devel
+ MesaLib-devel openssl-devel vulkan-loader-devel wayland-devel"
 short_desc="Native Markdown editor built with Rust and GPUI"
 maintainer="rnicro <nocontact@nomail.org>"
 license="Apache-2.0"
