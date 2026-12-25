@@ -17,10 +17,14 @@ usage() {
   exit 2
 }
 
-case "$package" in
-  aria2|brightnessctl|foot|fuzzel|labdock|labwc|librewolf|linux7.3|mew|muguk|shoin|swayidle|ume|wawa|widle|wlock|wlroots0.20|wlsunset|wob|wtw|yambar) ;;
-  *) usage ;;
-esac
+package_list="$repo_root/maint/packages"
+if [[ ! -r "$package_list" ]] || ! grep -Fxq -- "$package" "$package_list"; then
+  usage
+fi
+if [[ ! -f "$repo_root/srcpkgs/$package/template" ]]; then
+  echo "Package template not found: srcpkgs/$package/template" >&2
+  exit 1
+fi
 
 if [[ "$target_arch" != x86_64-musl ]]; then
   echo "Unsupported target: $target_arch (all packages require x86_64-musl)." >&2
