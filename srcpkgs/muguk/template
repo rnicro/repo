@@ -4,6 +4,7 @@ revision=1
 _commit=9138378838a94347aaa05b2d0f6cc097f524498d
 build_style=gnu-makefile
 make_use_env=yes
+make_build_args="USE_SYSTEM_OPENJPEG=yes"
 hostmakedepends="git pkg-config wayland-devel wayland-protocols"
 makedepends="wayland-devel wayland-protocols libxkbcommon-devel zlib-devel libopenjpeg2-devel"
 # MuPDF is vendored and linked statically by upstream.
