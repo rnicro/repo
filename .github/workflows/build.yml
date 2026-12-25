@@ -60,13 +60,13 @@ jobs:
           done < <(find maint -type f -name '*.sh' -print0)
           find srcpkgs -type f -name template -exec bash -n {} +
 
-          manifest_packages="$(grep -Ev '^(#|[[:space:]]*)' maint/packages | sort)"
+          manifest_packages="$(awk 'NF && $1 !~ /^#/ { print }' maint/packages | sort)"
           workflow_packages="$(sed -n '/^[[:space:]]*options:/,/^permissions:/p' .github/workflows/build.yml |
             sed -n 's/^[[:space:]]*-[[:space:]]*//p' |
             grep -Ev '^(none|all)([[:space:]]|$)' | sort)"
           diff -u <(printf '%s\n' "$manifest_packages") <(printf '%s\n' "$workflow_packages")
 
-          duplicates="$(grep -Ev '^(#|[[:space:]]*)' maint/packages | sort | uniq -d)"
+          duplicates="$(awk 'NF && $1 !~ /^#/ { print }' maint/packages | sort | uniq -d)"
           if [[ -n "$duplicates" ]]; then
             echo "Duplicate package names in maint/packages:" >&2
             printf '%s\n' "$duplicates" >&2
@@ -109,7 +109,7 @@ jobs:
 
           if [[ "$PACKAGE_INPUT" == "all" ]]; then
             # wlroots0.20 is built once above as a prerequisite for labwc.
-            mapfile -t packages < <(grep -Ev '^(#|[[:space:]]*)' "$package_list" | grep -Fvx 'wlroots0.20')
+            mapfile -t packages < <(awk 'NF && $1 !~ /^#/ { print }' "$package_list" | grep -Fvx 'wlroots0.20')
           elif [[ "$PACKAGE_INPUT" == "none" ]]; then
             packages=()
           else
