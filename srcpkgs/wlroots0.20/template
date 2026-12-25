@@ -7,10 +7,10 @@ configure_args="-Doptimization=s -Db_lto=true -Db_ndebug=true
  -Dbackends=drm,libinput -Drenderers=gles2 -Dallocators=gbm
  -Dsession=enabled -Dlibliftoff=enabled
  -Dcolor-management=disabled -Dxwayland=disabled -Dxcb-errors=disabled"
-hostmakedepends="pkg-config wayland-devel hwids"
-_devel_depends="libgbm-devel libglvnd-devel libseat-devel eudev-libudev-devel
- libdrm-devel libinput-devel libxkbcommon-devel pixman-devel
- wayland-devel wayland-protocols libdisplay-info-devel libliftoff-devel"
+hostmakedepends="hwids pkg-config wayland-devel"
+_devel_depends="eudev-libudev-devel libdisplay-info-devel libdrm-devel libgbm-devel
+ libglvnd-devel libinput-devel libliftoff-devel libseat-devel
+ libxkbcommon-devel pixman-devel wayland-devel wayland-protocols"
 makedepends="${_devel_depends}"
 short_desc="Modular Wayland compositor library 0.20"
 maintainer="rnicro <nocontact@nomail.org>"
