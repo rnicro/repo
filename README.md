@@ -10,24 +10,15 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [brightnessctl](srcpkgs/brightnessctl/) | Brightness and LED control |
 | [foot](srcpkgs/foot/) | Lightweight Wayland terminal emulator |
 | [fuzzel](srcpkgs/fuzzel/) | Wayland-native application launcher and fuzzy finder |
-| [labdock](srcpkgs/labdock/) | Minimal auto-hiding dock for labwc |
 | [labwc](srcpkgs/labwc/) | Wayland window-stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
-| [mew](srcpkgs/mew/) | Efficient dmenu-like dynamic menu for Wayland |
-| [muguk](srcpkgs/muguk/) | Minimal MuPDF document reader for Wayland |
 | [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
-| [swayidle](srcpkgs/swayidle/) | Wayland idle management daemon |
-| [tsubu](srcpkgs/tsubu/) | Daemonless one-shot notifications for Wayland |
-| [ume](srcpkgs/ume/) | Terminal file manager using libvaxis |
 | [wawa](srcpkgs/wawa/) | Simple Wayland wallpaper setter |
-| [wgamma](srcpkgs/wgamma/) | One-shot contrast, brightness and gamma control |
 | [widle](srcpkgs/widle/) | Run a command upon becoming idle |
 | [wlock](srcpkgs/wlock/) | Minimal ext-session-lock screen locker |
 | [wlroots0.20](srcpkgs/wlroots0.20/) | Modular Wayland compositor library |
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
-| [wob](srcpkgs/wob/) | Lightweight Wayland overlay progress bar |
-| [wtw](srcpkgs/wtw/) | Simple text widget for wlroots |
 | [yambar](srcpkgs/yambar/) | Modular Wayland status panel |
 
 *Not every template is listed here: stale or unmaintained packages are omitted.
