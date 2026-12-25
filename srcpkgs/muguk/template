@@ -15,7 +15,7 @@ homepage="https://codeberg.org/sewn/muguk"
 
 archs="x86_64-musl"
 lib32disabled=yes
-CFLAGS+=" -march=skylake -fno-plt"
+CFLAGS+=" -march=skylake -fno-plt -D_GNU_SOURCE"
 
 do_fetch() {
 	rm -rf -- "${wrksrc}"
