@@ -1,6 +1,6 @@
 pkgname=muguk
 version=0.0.20260513
-revision=2
+revision=1
 _commit=9138378838a94347aaa05b2d0f6cc097f524498d
 build_style=gnu-makefile
 make_use_env=yes
