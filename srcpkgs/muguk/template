@@ -27,15 +27,14 @@ do_fetch() {
 	git -C "${wrksrc}" submodule update --init --recursive --depth=1
 }
 
-# Pass the system OpenJPEG include flags as a make variable so MuPDF's
-# nested make receives them through MAKEFLAGS.
 do_build() {
 	: ${make_cmd:=make}
 	local openjpeg_cflags
 	openjpeg_cflags=$(pkg-config --cflags libopenjp2)
 	test -n "${openjpeg_cflags}"
+	export CFLAGS="${CFLAGS:+${CFLAGS} }${openjpeg_cflags}"
 	export PREFIX=/usr prefix=/usr
-	${make_cmd} ${makejobs} ${make_build_args} "XCFLAGS=${openjpeg_cflags}" ${make_build_target}
+	${make_cmd} ${makejobs} ${make_build_args} ${make_build_target}
 }
 
 do_install() {
