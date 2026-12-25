@@ -27,6 +27,18 @@ do_fetch() {
 	git -C "${wrksrc}" submodule update --init --recursive --depth=1
 }
 
+# Muguk invokes MuPDF through a nested make. Pass OpenJPEG's pkg-config
+# include flags explicitly so encode-jpx.c can find the system header.
+do_build() {
+	: ${make_cmd:=make}
+	local openjpeg_cflags
+	openjpeg_cflags=$(pkg-config --cflags libopenjp2)
+	test -n "${openjpeg_cflags}"
+	export XCFLAGS="${XCFLAGS:+${XCFLAGS} }${openjpeg_cflags}"
+	export PREFIX=/usr prefix=/usr
+	${make_cmd} ${makejobs} ${make_build_args} ${make_build_target}
+}
+
 do_install() {
 	vbin muguk
 }
