@@ -74,7 +74,8 @@ jobs:
           fi
 
           while IFS= read -r package; do
-            [[ -z "$package" || "$package" == \\#* ]] && continue
+            first_char="${package:0:1}"
+            [[ -z "$package" || "$first_char" == "#" ]] && continue
             if [[ ! "$package" =~ ^[a-z0-9][a-z0-9.+_-]*$ ]] ||
                [[ ! -f "srcpkgs/$package/template" ]]; then
               echo "Invalid package entry or missing template: $package" >&2
