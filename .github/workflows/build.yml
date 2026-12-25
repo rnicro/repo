@@ -207,7 +207,7 @@ jobs:
       max-parallel: 1
       # Built in prepare for "all" and labwc selections.
       matrix:
-        package: ${{ fromJSON(needs.prepare.outputs.packages || '[]') }}
+        package: ${{ fromJSON(needs.prepare.outputs.packages || '["none"]') }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
       cancel-in-progress: false
