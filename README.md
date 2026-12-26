@@ -15,7 +15,6 @@ Custom XBPS templates for Void Linux `x86_64-musl`.
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
 | [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
 | [wawa](srcpkgs/wawa/) | Simple Wayland wallpaper setter |
-| [widle](srcpkgs/widle/) | Run a command upon becoming idle |
 | [wlock](srcpkgs/wlock/) | Minimal ext-session-lock screen locker |
 | [wlroots0.20](srcpkgs/wlroots0.20/) | Modular Wayland compositor library |
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
