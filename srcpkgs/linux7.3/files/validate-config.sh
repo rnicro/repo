@@ -34,6 +34,22 @@ done
 require_value ZRAM m
 require_value ZRAM_BACKEND_LZ4 y
 
+# CPU, ZRAM, and security configuration.
+require_value NR_CPUS 4
+require_value ZRAM_DEF_COMP_LZ4 y
+require_value ZRAM_DEF_COMP '"lz4"'
+require_value PROC_MEM_FORCE_PTRACE y
+require_value SECURITY_YAMA y
+require_value SECURITY_LANDLOCK y
+require_value LSM '"landlock,yama"'
+
+# Features intentionally disabled.
+for symbol in MODULE_UNLOAD MODULE_FORCE_UNLOAD MODULE_FORCE_LOAD \
+              NUMA_BALANCING SECURITY_APPARMOR BPF_LSM \
+              ZRAM_MULTI_COMP; do
+    require_disabled "$symbol"
+done
+
 # Hardware drivers expected on the HP Pavilion x360 T0Y58PA.
 for symbol in DRM_I915 IWLWIFI IWLMVM R8169 MISC_RTSX_PCI MMC_REALTEK_PCI \
               BT BT_HCIBTUSB BT_INTEL SND SND_PCM SND_HDA_INTEL SND_SOC_SOF_INTEL_SKL \
