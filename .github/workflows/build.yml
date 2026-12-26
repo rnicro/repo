@@ -228,7 +228,7 @@ jobs:
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
       - name: Restore package-scoped Rust cache
-        if: ${{ contains(fromJSON('["labdock","shoin"]'), matrix.package) }}
+        if: ${{ contains(fromJSON('["shoin"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/cargo
