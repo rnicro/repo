@@ -15,7 +15,7 @@ changelog="https://codeberg.org/dnkl/fuzzel/raw/branch/master/CHANGELOG.md"
 distfiles="https://codeberg.org/dnkl/fuzzel/archive/${version}.tar.gz"
 checksum=c3ac956fc8dc1056d3db3a670efa2bbd9cb6be229f43fa3ca64d52f7445072af
 
-archs="x86_64-musl"
+archs="x86_64 x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -fno-plt"
 

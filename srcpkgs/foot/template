@@ -16,7 +16,7 @@ distfiles="https://codeberg.org/dnkl/foot/archive/${version}.tar.gz"
 checksum=52020beae63a66e747d8712e07d5dbf36c2133b04b7153dc53e1366f085a4e38
 conf_files="/etc/xdg/foot/foot.ini"
 
-archs="x86_64-musl"
+archs="x86_64 x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -fno-plt"
 
