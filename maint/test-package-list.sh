@@ -8,7 +8,7 @@ mapfile -t manifest_packages < <(awk 'NF && $1 !~ /^#/ { print $1 }' "$manifest"
 mapfile -t readme_packages < <(sed -nE 's/^\| \[([^]]+)\]\(srcpkgs\/[^)]*\) \|.*/\1/p' "$readme")
 mapfile -t workflow_packages < <(
   awk '
-    /^        options:$/ { in_package_options = 1; next }
+    /^        options:$/ && !seen_package_options { in_package_options = 1; seen_package_options = 1; next }
     /^      libc:$/ { in_package_options = 0 }
     in_package_options && /^          - / {
       sub(/^          - /, "")
