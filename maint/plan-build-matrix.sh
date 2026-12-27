@@ -18,7 +18,7 @@ fi
 matrix_rows=()
 selected_found=false
 while read -r package supported_archs; do
-  [[ -n "$package" && "$package" != \\#* ]] || continue
+  [[ -n "$package" && "$package" != \#* ]] || continue
   [[ "$package_selection" == "all" || "$package_selection" == "$package" ]] || continue
   selected_found=true
   for arch in "${requested_archs[@]}"; do
