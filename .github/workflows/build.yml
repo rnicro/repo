@@ -170,13 +170,13 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: wlroots0.20-${{ matrix.libc }}
-          path: dist/wlroots0.20-*.x86_64-musl.xbps
+          path: dist/wlroots0.20-*.${{ env.XBPS_TARGET_ARCH }}.xbps
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
 
   build:
-    name: Build ${{ matrix.package }}
+    name: Build ${{ matrix.package }} (${{ matrix.libc }})
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != 'none' }}
     needs: [validate, prepare]
     strategy:
