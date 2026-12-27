@@ -28,7 +28,10 @@ while read -r package supported_archs; do
   }
 done < "$manifest"
 both_matrix="$(PACKAGE_SELECTION=all LIBC_SELECTION=both bash "$repo_root/maint/plan-build-matrix.sh")"
-[[ "$(jq '.include | length' <<< "$both_matrix")" -eq 28 ]]
+[[ "$(jq '.include | length' <<< "$both_matrix")" -eq 26 ]]
+jq -e '.include | all(.package != "wlroots0.20")' >/dev/null <<< "$both_matrix"
+direct_wlroots="$(PACKAGE_SELECTION=wlroots0.20 LIBC_SELECTION=both bash "$repo_root/maint/plan-build-matrix.sh")"
+[[ "$(jq '.include | length' <<< "$direct_wlroots")" -eq 2 ]]
 jq -e '
   .include as $jobs
   | ([$jobs[] | select(.package == "librewolf" and .libc == "musl")] | length == 1)

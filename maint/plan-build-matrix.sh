@@ -21,6 +21,11 @@ while read -r package supported_archs; do
   [[ -n "$package" && "$package" != \#* ]] || continue
   [[ "$package_selection" == "all" || "$package_selection" == "$package" ]] || continue
   selected_found=true
+  # The prepare job builds wlroots0.20 as a dependency for labwc in an all build.
+  # Keep it as a direct matrix target when selected on its own.
+  if [[ "$package_selection" == "all" && "$package" == "wlroots0.20" ]]; then
+    continue
+  fi
   for arch in "${requested_archs[@]}"; do
     case " $supported_archs " in
       *" $arch "*)
