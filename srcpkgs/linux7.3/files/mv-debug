@@ -1,8 +1,68 @@
 #!/bin/sh
+
+set -Eeuo
+
+die() {
+    printf 'mv-debug: %s\n' "$*" >&2
+    exit 1
+}
+
+# Validate arguments and environment.
+[ "$#" -eq 1 ] || die "usage: mv-debug MODULE"
+
 mod=$1
-mkdir -p usr/lib/debug/${mod%/*}
-$OBJCOPY --only-keep-debug --compress-debug-sections $mod usr/lib/debug/$mod
-$OBJCOPY --add-gnu-debuglink=${DESTDIR}/usr/lib/debug/$mod $mod
-/usr/bin/$STRIP --strip-debug $mod
-$SIGN_FILE $mod
-zstd -T1 --rm -f -q $mod
+
+[ -n "$mod" ] || die "empty module path"
+[ -f "$mod" ] || die "module does not exist: $mod"
+
+: "${OBJCOPY:?OBJCOPY is not set}"
+: "${STRIP:?STRIP is not set}"
+: "${SIGN_FILE:?SIGN_FILE is not set}"
+: "${DESTDIR:?DESTDIR is not set}"
+
+strip_cmd="/usr/bin/$STRIP"
+
+[ -x "$OBJCOPY" ] || command -v "$OBJCOPY" >/dev/null 2>&1 ||
+    die "objcopy not found: $OBJCOPY"
+
+[ -x "$strip_cmd" ] ||
+    die "strip not found: $strip_cmd"
+
+[ -x "$SIGN_FILE" ] ||
+    die "signing tool not found: $SIGN_FILE"
+
+command -v zstd >/dev/null 2>&1 ||
+    die "zstd not found"
+
+# Prepare debug information destination.
+debug_dir="usr/lib/debug/${mod%/*}"
+debug_file="usr/lib/debug/$mod"
+debug_link="${DESTDIR%/}/usr/lib/debug/$mod"
+
+mkdir -p "$debug_dir" ||
+    die "cannot create debug directory"
+
+# Extract debugging information.
+"$OBJCOPY" \
+    --only-keep-debug \
+    --compress-debug-sections \
+    "$mod" "$debug_file" ||
+    die "debug extraction failed: $mod"
+
+# Attach debug information to the module.
+"$OBJCOPY" \
+    "--add-gnu-debuglink=$debug_link" \
+    "$mod" ||
+    die "debug link creation failed: $mod"
+
+# Strip debugging information.
+"$strip_cmd" --strip-debug "$mod" ||
+    die "stripping failed: $mod"
+
+# Sign the final uncompressed module.
+"$SIGN_FILE" "$mod" ||
+    die "module signing failed: $mod"
+
+# Compress only after successful signing.
+zstd -T1 --rm -f -q "$mod" ||
+    die "compression failed: $mod"
