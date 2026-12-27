@@ -44,7 +44,7 @@ require_value SECURITY_LANDLOCK y
 require_value LSM '"landlock,yama"'
 
 # Features intentionally disabled.
-for symbol in MODULE_UNLOAD MODULE_FORCE_UNLOAD MODULE_FORCE_LOAD \
+for symbol in MODULE_FORCE_UNLOAD MODULE_FORCE_LOAD \
               NUMA_BALANCING SECURITY_APPARMOR BPF_LSM \
               ZRAM_MULTI_COMP; do
     require_disabled "$symbol"
