@@ -88,7 +88,8 @@ jobs:
     needs: validate
     strategy:
       fail-fast: false
-      max-parallel: 1
+      # Prepare glibc and musl environments independently.
+      max-parallel: 2
       matrix:
         libc: ${{ fromJSON(needs.validate.outputs.target_libcs) }}
     runs-on: ubuntu-24.04
@@ -181,8 +182,8 @@ jobs:
     needs: [validate, prepare]
     strategy:
       fail-fast: false
-      # Serialize jobs while updating the shared package cache.
-      max-parallel: 1
+      # Each matrix job has an isolated runner; cap concurrency to control runner usage.
+      max-parallel: 4
       # Built in prepare for "all" and labwc selections.
       matrix: ${{ fromJSON(needs.validate.outputs.build_matrix) }}
     concurrency:
