@@ -3,17 +3,17 @@
 set -eu
 
 die() {
-    printf 'mv-debug: %s\n' "$*" >&2
-    exit 1
+	printf 'mv-debug: %s\n' "$*" >&2
+	exit 1
 }
 
 # Validate arguments and environment.
 [ "$#" -eq 1 ] || die "usage: mv-debug MODULE"
 
-mod=$1
+mod=${1#./}
 
 [ -n "$mod" ] || die "empty module path"
-[ -f "$mod" ] || die "module does not exist: $mod"
+[ -f "$mod" ] && [ ! -L "$mod" ] || die "module is not a regular file: $mod"
 
 : "${OBJCOPY:?OBJCOPY is not set}"
 : "${STRIP:?STRIP is not set}"
@@ -21,57 +21,61 @@ mod=$1
 : "${SIGN_HASH:?SIGN_HASH is not set}"
 : "${SIGN_KEY:?SIGN_KEY is not set}"
 : "${SIGN_CERT:?SIGN_CERT is not set}"
-: "${DESTDIR:?DESTDIR is not set}"
 
-strip_cmd="/usr/bin/$STRIP"
+case "$STRIP" in
+	*/*) strip_cmd=$STRIP ;;
+	*)   strip_cmd="/usr/bin/$STRIP" ;;
+esac
 
 [ -x "$OBJCOPY" ] || command -v "$OBJCOPY" >/dev/null 2>&1 ||
-    die "objcopy not found: $OBJCOPY"
+	die "objcopy not found: $OBJCOPY"
 
 [ -x "$strip_cmd" ] ||
-    die "strip not found: $strip_cmd"
+	die "strip not found: $strip_cmd"
 
 [ -x "$SIGN_FILE" ] ||
-    die "signing tool not found: $SIGN_FILE"
+	die "signing tool not found: $SIGN_FILE"
 
 [ -r "$SIGN_KEY" ] ||
-    die "signing key not found: $SIGN_KEY"
+	die "signing key not found: $SIGN_KEY"
 
 [ -r "$SIGN_CERT" ] ||
-    die "signing certificate not found: $SIGN_CERT"
+	die "signing certificate not found: $SIGN_CERT"
 
 command -v zstd >/dev/null 2>&1 ||
-    die "zstd not found"
+	die "zstd not found"
 
-# Prepare debug information destination.
-debug_dir="usr/lib/debug/${mod%/*}"
+# Prepare debug information destination (relative to DESTDIR cwd).
+case "$mod" in
+	*/*) debug_dir="usr/lib/debug/${mod%/*}" ;;
+	*)   debug_dir="usr/lib/debug" ;;
+esac
 debug_file="usr/lib/debug/$mod"
-debug_link="${DESTDIR%/}/usr/lib/debug/$mod"
 
-mkdir -p "$debug_dir" ||
-    die "cannot create debug directory"
+mkdir -p -- "$debug_dir" ||
+	die "cannot create debug directory: $debug_dir"
 
 # Extract debugging information.
 "$OBJCOPY" \
-    --only-keep-debug \
-    --compress-debug-sections \
-    "$mod" "$debug_file" ||
-    die "debug extraction failed: $mod"
+	--only-keep-debug \
+	--compress-debug-sections \
+	"$mod" "$debug_file" ||
+	die "debug extraction failed: $mod"
 
-# Attach debug information to the module.
+# Strip debugging information before attaching the debug link.
+"$strip_cmd" --strip-debug -- "$mod" ||
+	die "stripping failed: $mod"
+
+# Attach debug information to the stripped module.
 "$OBJCOPY" \
-    "--add-gnu-debuglink=$debug_link" \
-    "$mod" ||
-    die "debug link creation failed: $mod"
-
-# Strip debugging information.
-"$strip_cmd" --strip-debug "$mod" ||
-    die "stripping failed: $mod"
+	"--add-gnu-debuglink=$debug_file" \
+	"$mod" ||
+	die "debug link creation failed: $mod"
 
 # Sign the final uncompressed module.
 "$SIGN_FILE" "$SIGN_HASH" "$SIGN_KEY" "$SIGN_CERT" "$mod" ||
-    die "module signing failed: $mod"
+	die "module signing failed: $mod"
 
 # Compress only after successful signing.
-zstd -T1 --rm -f -q "$mod" ||
-    die "compression failed: $mod"
+zstd -T1 --rm -f -q -- "$mod" ||
+	die "compression failed: $mod"
