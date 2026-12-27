@@ -11,6 +11,8 @@ The browser packages intentionally target different C libraries:
 
 These are separate browser choices for their respective libc environments; their packages are not interchangeable between glibc and musl systems.
 
+Limusic and Metrolist are separate YouTube Music desktop client choices. Both target glibc only and are omitted from musl builds.
+
 ## Packages
 
 | Package | Description |
@@ -22,7 +24,9 @@ These are separate browser choices for their respective libc environments; their
 | [helium](srcpkgs/helium/) | Privacy-focused Chromium-based browser (glibc, prebuilt-binary) |
 | [labwc](srcpkgs/labwc/) | Wayland window-stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser (musl) |
+| [limusic](srcpkgs/limusic/) | Native Rust/Tauri YouTube Music desktop client (glibc) |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
+| [metrolist](srcpkgs/metrolist/) | Material Design YouTube Music desktop client (glibc) |
 | [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
 | [swayidle](srcpkgs/swayidle/) | Idle management daemon for Wayland |
 | [wawa](srcpkgs/wawa/) | Simple Wayland wallpaper setter |
