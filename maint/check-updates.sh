@@ -8,7 +8,7 @@ download_cache=false
 
 usage() {
   cat <<'EOF'
-Usage: bash maint/check-updates.sh [--download-cache] [void-packages-directory]
+Usage: XBPS_TARGET_ARCH=x86_64|x86_64-musl bash maint/check-updates.sh [--download-cache] [void-packages-directory]
 
 Checks binary dependency upgrades in the xbps-src build root. It does not
 check upstream versions of this repository's package templates.
@@ -18,7 +18,7 @@ Options:
   -h, --help        Show this help.
 
 Environment:
-  XBPS_TARGET_ARCH  x86_64-musl only (default: x86_64-musl)
+  XBPS_TARGET_ARCH  x86_64 (glibc) or x86_64-musl (musl); default: x86_64-musl
 
 Uses void-packages' masterdir and hostdir, not the host operating system.
 Run as an unprivileged user.
@@ -45,10 +45,10 @@ while (($#)); do
   shift
 done
 
-if [[ "$target_arch" != x86_64-musl ]]; then
-  echo "Unsupported target: $target_arch (only x86_64-musl is supported)." >&2
-  exit 1
-fi
+case "$target_arch" in
+  x86_64|x86_64-musl) ;;
+  *) echo "Unsupported target: $target_arch (choose x86_64 for glibc or x86_64-musl for musl)." >&2; exit 1 ;;
+esac
 
 if [[ -z "$void_packages" ]]; then
   void_packages="$repo_root/../void-packages"

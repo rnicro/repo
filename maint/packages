@@ -1,0 +1,17 @@
+aria2 x86_64 x86_64-musl
+brightnessctl x86_64 x86_64-musl
+foot x86_64 x86_64-musl
+fuzzel x86_64 x86_64-musl
+helium x86_64
+labwc x86_64 x86_64-musl
+librewolf x86_64-musl
+limusic x86_64
+linux7.3 x86_64 x86_64-musl
+metrolist x86_64
+shoin x86_64 x86_64-musl
+swayidle x86_64 x86_64-musl
+wawa x86_64 x86_64-musl
+wlock x86_64 x86_64-musl
+wlroots0.20 x86_64 x86_64-musl
+wlsunset x86_64 x86_64-musl
+yambar x86_64 x86_64-musl
