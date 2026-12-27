@@ -5,7 +5,9 @@ fuzzel x86_64 x86_64-musl
 helium x86_64
 labwc x86_64 x86_64-musl
 librewolf x86_64-musl
+limusic x86_64
 linux7.3 x86_64 x86_64-musl
+metrolist x86_64
 shoin x86_64 x86_64-musl
 swayidle x86_64 x86_64-musl
 wawa x86_64 x86_64-musl
