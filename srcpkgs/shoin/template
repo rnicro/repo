@@ -10,7 +10,7 @@ maintainer="rnicro <nocontact@nomail.org>"
 license="Apache-2.0"
 homepage="https://github.com/nol00p/Shoin"
 
-archs="x86_64-musl"
+archs="x86_64 x86_64-musl"
 lib32disabled=yes
 RUSTFLAGS+=" -C target-cpu=skylake"
 
