@@ -23,7 +23,7 @@ python_version=3
 
 archs="x86_64-musl"
 
-nodebug=yes  # -dbg package is generated below manually
+nodebug=yes # -dbg package is generated below manually
 nostrip=yes
 noverifyrdeps=yes
 noshlibprovides=yes
@@ -288,11 +288,11 @@ do_install() {
 	cp drivers/media/i2c/msp3400-driver.h ${hdrdest}/drivers/media/i2c/
 
 	mkdir -p ${hdrdest}/drivers/media/usb/dvb-usb
-	cp drivers/media/usb/dvb-usb/*.h ${hdrdest}/drivers/media/usb/dvb-usb/
+	cp -a drivers/media/usb/dvb-usb/*.h ${hdrdest}/drivers/media/usb/dvb-usb/
 	mkdir -p ${hdrdest}/drivers/media/dvb-frontends
-	cp drivers/media/dvb-frontends/*.h ${hdrdest}/drivers/media/dvb-frontends/
+	cp -a drivers/media/dvb-frontends/*.h ${hdrdest}/drivers/media/dvb-frontends/
 	mkdir -p ${hdrdest}/drivers/media/tuners
-	cp drivers/media/tuners/*.h ${hdrdest}/drivers/media/tuners/
+	cp -a drivers/media/tuners/*.h ${hdrdest}/drivers/media/tuners/
 
 	# Add xfs and shmem for aufs building
 	mkdir -p ${hdrdest}/fs/xfs/libxfs
@@ -311,11 +311,14 @@ do_install() {
 	msg_normal "$pkgver: extracting debug info and compressing modules, please wait...\n"
 	install -Dm644 vmlinux ${DESTDIR}/usr/lib/debug/boot/vmlinux-${_kernver}
 	(
-	cd ${DESTDIR}
-	export DESTDIR
-	export SIGN_FILE="${XBPS_WRAPPERDIR}/sign-file sha512 ${wrksrc}/certs/signing_key.pem ${wrksrc}/certs/signing_key.x509"
-	find ./ -name '*.ko' -print0 | \
-		xargs -0r -n1 -P ${XBPS_MAKEJOBS} sh ${FILESDIR}/mv-debug
+		cd "${DESTDIR}"
+		export OBJCOPY STRIP
+		export SIGN_FILE="${XBPS_WRAPPERDIR}/sign-file"
+		export SIGN_HASH="sha512"
+		export SIGN_KEY="${wrksrc}/certs/signing_key.pem"
+		export SIGN_CERT="${wrksrc}/certs/signing_key.x509"
+		find ./ -type f -name '*.ko' -print0 |
+			xargs -0r -n1 -P "${XBPS_MAKEJOBS:-1}" sh "${FILESDIR}/mv-debug"
 	)
 	depmod -b ${DESTDIR}/usr -F System.map ${_kernver}
 	rm -f ${DESTDIR}/lib
