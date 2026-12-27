@@ -19,7 +19,7 @@ These are separate browser choices for their respective libc environments; their
 | [brightnessctl](srcpkgs/brightnessctl/) | Brightness and LED control |
 | [foot](srcpkgs/foot/) | Lightweight Wayland terminal emulator |
 | [fuzzel](srcpkgs/fuzzel/) | Wayland-native application launcher and fuzzy finder |
-| [helium](srcpkgs/helium/) | Privacy-focused Chromium-based browser [prebuilt-binary] (glibc) |
+| [helium](srcpkgs/helium/) | Privacy-focused Chromium-based browser (glibc, prebuilt-binary) |
 | [labwc](srcpkgs/labwc/) | Wayland window-stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser (musl) |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
