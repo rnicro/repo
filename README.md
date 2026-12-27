@@ -6,8 +6,8 @@ Custom XBPS source packages for Void Linux x86_64.
 
 The browser packages intentionally target different C libraries:
 
-- **LibreWolf** is built for `x86_64-musl` only.
-- **Helium** is packaged for `x86_64` (glibc) only.
+- **LibreWolf** is built for musl only.
+- **Helium** is packaged for glibc only.
 
 These are separate browser choices for their respective libc environments; their packages are not interchangeable between glibc and musl systems.
 
