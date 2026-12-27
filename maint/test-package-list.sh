@@ -10,7 +10,7 @@ mapfile -t workflow_packages < <(sed -n '/^        options:/,/^      libc:/p' "$
 diff -u <(printf '%s\n' "${manifest_packages[@]}") <(printf '%s\n' "${readme_packages[@]}")
 diff -u <(printf '%s\n' "${manifest_packages[@]}") <(printf '%s\n' "${workflow_packages[@]}")
 while read -r package supported_archs; do
-  [[ -n "$package" && "$package" != #* ]] || continue
+  [[ -n "$package" && "$package" != \\#* ]] || continue
   template="$repo_root/srcpkgs/$package/template"
   [[ -s "$template" ]] || { echo "$package: package template is missing" >&2; exit 1; }
   grep -Fxq "archs=\"$supported_archs\"" "$template" || {
