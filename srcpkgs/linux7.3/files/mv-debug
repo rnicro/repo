@@ -1,6 +1,6 @@
 #!/bin/sh
 
-set -Eeuo
+set -eu
 
 die() {
     printf 'mv-debug: %s\n' "$*" >&2
@@ -18,6 +18,9 @@ mod=$1
 : "${OBJCOPY:?OBJCOPY is not set}"
 : "${STRIP:?STRIP is not set}"
 : "${SIGN_FILE:?SIGN_FILE is not set}"
+: "${SIGN_HASH:?SIGN_HASH is not set}"
+: "${SIGN_KEY:?SIGN_KEY is not set}"
+: "${SIGN_CERT:?SIGN_CERT is not set}"
 : "${DESTDIR:?DESTDIR is not set}"
 
 strip_cmd="/usr/bin/$STRIP"
@@ -30,6 +33,12 @@ strip_cmd="/usr/bin/$STRIP"
 
 [ -x "$SIGN_FILE" ] ||
     die "signing tool not found: $SIGN_FILE"
+
+[ -r "$SIGN_KEY" ] ||
+    die "signing key not found: $SIGN_KEY"
+
+[ -r "$SIGN_CERT" ] ||
+    die "signing certificate not found: $SIGN_CERT"
 
 command -v zstd >/dev/null 2>&1 ||
     die "zstd not found"
@@ -60,7 +69,7 @@ mkdir -p "$debug_dir" ||
     die "stripping failed: $mod"
 
 # Sign the final uncompressed module.
-"$SIGN_FILE" "$mod" ||
+"$SIGN_FILE" "$SIGN_HASH" "$SIGN_KEY" "$SIGN_CERT" "$mod" ||
     die "module signing failed: $mod"
 
 # Compress only after successful signing.
