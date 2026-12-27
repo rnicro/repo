@@ -6,7 +6,16 @@ workflow="$repo_root/.github/workflows/build.yml"
 readme="$repo_root/README.md"
 mapfile -t manifest_packages < <(awk 'NF && $1 !~ /^#/ { print $1 }' "$manifest")
 mapfile -t readme_packages < <(sed -nE 's/^\| \[([^]]+)\]\(srcpkgs\/[^)]*\) \|.*/\1/p' "$readme")
-mapfile -t workflow_packages < <(sed -n '/^        options:/,/^      libc:/p' "$workflow" | sed -n 's/^          - //p' | grep -Ev '^(none|all)$')
+mapfile -t workflow_packages < <(
+  awk '
+    /^        options:$/ { in_package_options = 1; next }
+    /^      libc:$/ { in_package_options = 0 }
+    in_package_options && /^          - / {
+      sub(/^          - /, "")
+      if ($0 != "none" && $0 != "all") print
+    }
+  ' "$workflow"
+)
 diff -u <(printf '%s\n' "${manifest_packages[@]}") <(printf '%s\n' "${readme_packages[@]}")
 diff -u <(printf '%s\n' "${manifest_packages[@]}") <(printf '%s\n' "${workflow_packages[@]}")
 while read -r package supported_archs; do
