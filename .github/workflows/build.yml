@@ -15,15 +15,26 @@ on:
           - brightnessctl
           - foot
           - fuzzel
+          - helium
           - labwc
           - librewolf
           - linux7.3
           - shoin
+          - swayidle
           - wawa
           - wlock
           - wlroots0.20
           - wlsunset
           - yambar
+      libc:
+        description: Select the target C library ABI
+        type: choice
+        required: true
+        default: musl
+        options:
+          - glibc
+          - musl
+          - both
 
 permissions:
   contents: read
@@ -33,6 +44,9 @@ jobs:
     name: Check repository syntax
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      build_matrix: ${{ steps.plan.outputs.build_matrix }}
+      target_libcs: ${{ steps.plan.outputs.target_libcs }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -52,14 +66,35 @@ jobs:
           done < <(find maint -type f -name '*.sh' -print0)
           find srcpkgs -type f -name template -exec bash -n {} +
 
+      - name: Plan package and ABI matrix
+        id: plan
+        shell: bash
+        env:
+          PACKAGE_SELECTION: ${{ inputs.package }}
+          LIBC_SELECTION: ${{ inputs.libc }}
+        run: |
+          set -euo pipefail
+          bash maint/test-package-list.sh
+          matrix_json="$(bash maint/plan-build-matrix.sh)"
+          target_libcs="$(jq -c '[.include[].libc] | unique' <<< "$matrix_json")"
+          echo "build_matrix=$matrix_json" >> "$GITHUB_OUTPUT"
+          echo "target_libcs=$target_libcs" >> "$GITHUB_OUTPUT"
+          echo "Planned package/ABI combinations:"
+          jq -r '.include[] | "  \(.package) (\(.libc))"' <<< "$matrix_json"
+
   prepare:
-    name: Prepare build environment
+    name: Prepare ${{ matrix.libc }} build environment
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != 'none' }}
     needs: validate
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        libc: ${{ fromJSON(needs.validate.outputs.target_libcs) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      XBPS_TARGET_ARCH: x86_64-musl
+      XBPS_TARGET_ARCH: ${{ matrix.libc == 'glibc' && 'x86_64' || 'x86_64-musl' }}
       XBPS_CCACHE: "1"
     steps:
       - name: Check out package collection
@@ -134,7 +169,7 @@ jobs:
         if: ${{ inputs.package == 'all' || inputs.package == 'labwc' }}
         uses: actions/upload-artifact@v7
         with:
-          name: wlroots0.20-musl
+          name: wlroots0.20-${{ matrix.libc }}
           path: dist/wlroots0.20-*.x86_64-musl.xbps
           if-no-files-found: error
           compression-level: 0
@@ -149,15 +184,14 @@ jobs:
       # Serialize jobs while updating the shared package cache.
       max-parallel: 1
       # Built in prepare for "all" and labwc selections.
-      matrix:
-        package: ${{ fromJSON(inputs.package == 'all' && '["aria2","brightnessctl","foot","fuzzel", "labwc","librewolf","linux7.3","shoin","wawa","wlock","wlsunset","yambar"]' || format('["{0}"]', inputs.package)) }}
+      matrix: ${{ fromJSON(needs.validate.outputs.build_matrix) }}
     concurrency:
-      group: xbps-build-${{ matrix.package }}-musl-${{ github.ref }}
+      group: xbps-build-${{ matrix.package }}-${{ matrix.libc }}-${{ github.ref }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
-      XBPS_TARGET_ARCH: x86_64-musl
+      XBPS_TARGET_ARCH: ${{ matrix.libc == 'glibc' && 'x86_64' || 'x86_64-musl' }}
       XBPS_CCACHE: "1"
     steps:
       - name: Check out this package collection
@@ -258,7 +292,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.package }}-musl
+          name: ${{ matrix.package }}-${{ matrix.libc }}
           path: dist/*.xbps
           if-no-files-found: ignore
           compression-level: 0

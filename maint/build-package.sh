@@ -13,17 +13,19 @@ if [[ "$void_packages" != /* ]]; then
 fi
 
 usage() {
-  echo "Usage: [XBPS_TARGET_ARCH=x86_64-musl] bash maint/build-package.sh <package> [void-packages-directory]" >&2
+  echo "Usage: XBPS_TARGET_ARCH=x86_64|x86_64-musl bash maint/build-package.sh <package> [void-packages-directory]" >&2
   exit 2
 }
 
-case "$package" in
-  aria2|brightnessctl|foot|fuzzel|labwc|librewolf|linux7.3|shoin|wawa|wlock|wlroots0.20|wlsunset|yambar) ;;
-  *) usage ;;
+case "$target_arch" in
+  x86_64|x86_64-musl) ;;
+  *) echo "Unsupported target: $target_arch (choose x86_64 for glibc or x86_64-musl for musl)." >&2; exit 1 ;;
 esac
 
-if [[ "$target_arch" != x86_64-musl ]]; then
-  echo "Unsupported target: $target_arch (all packages require x86_64-musl)." >&2
+if ! awk -v package="$package" -v arch="$target_arch" '$1 == package { for (i = 2; i <= NF; i++) if ($i == arch) found = 1 } END { exit !found }' "$repo_root/maint/packages"; then
+  supported_archs="$(awk -v package="$package" '$1 == package { for (i = 2; i <= NF; i++) printf "%s%s", (i == 2 ? "" : " "), $i }' "$repo_root/maint/packages")"
+  if [[ -z "$supported_archs" ]]; then echo "Unknown build package: $package" >&2; usage; fi
+  echo "$package does not support $target_arch (supported: $supported_archs)." >&2
   exit 1
 fi
 if [[ ! -x "$void_packages/xbps-src" ]]; then
