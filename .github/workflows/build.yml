@@ -13,14 +13,14 @@ on:
           - all
           - aria2
           - brightnessctl
+          - dwl
           - foot
           - fuzzel
           - helium
           - labwc
           - librewolf
-          - limusic
           - linux7.3
-          - metrolist
+          - mew
           - shoin
           - swayidle
           - wawa
@@ -163,13 +163,13 @@ jobs:
           set -euo pipefail
           bash maint/check-updates.sh --download-cache "$GITHUB_WORKSPACE/void-packages"
 
-      # Make the custom wlroots package available to labwc builds.
+      # Make the custom wlroots package available to compositor builds.
       - name: Build custom wlroots for compositor packages
-        if: ${{ inputs.package == 'all' || inputs.package == 'labwc' }}
+        if: ${{ inputs.package == 'all' || inputs.package == 'labwc' || inputs.package == 'dwl' }}
         run: bash maint/build-package.sh wlroots0.20 "$GITHUB_WORKSPACE/void-packages"
 
       - name: Upload custom wlroots packages
-        if: ${{ inputs.package == 'all' || inputs.package == 'labwc' }}
+        if: ${{ inputs.package == 'all' || inputs.package == 'labwc' || inputs.package == 'dwl' }}
         uses: actions/upload-artifact@v7
         with:
           name: wlroots0.20-${{ matrix.libc }}
@@ -245,7 +245,7 @@ jobs:
 
       # Pinned Git sources bypass the archive cache.
       - name: Restore package source cache
-        if: ${{ !contains(fromJSON('["shoin","wawa","wlock"]'), matrix.package) }}
+        if: ${{ !contains(fromJSON('["mew","shoin","wawa","wlock"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/sources
@@ -265,7 +265,7 @@ jobs:
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
       - name: Restore package-scoped Rust cache
-        if: ${{ contains(fromJSON('["shoin","limusic"]'), matrix.package) }}
+        if: ${{ contains(fromJSON('["shoin"]'), matrix.package) }}
         uses: actions/cache@v6
         with:
           path: void-packages/hostdir/cargo
