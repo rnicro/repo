@@ -186,7 +186,7 @@ jobs:
       fail-fast: false
       # Each matrix job has an isolated runner; cap concurrency to control runner usage.
       max-parallel: 4
-      # Built in prepare for "all" and labwc selections.
+      # Built in prepare for "all", labwc, and dwl selections.
       matrix: ${{ fromJSON(needs.validate.outputs.build_matrix) }}
     concurrency:
       group: xbps-build-${{ matrix.package }}-${{ matrix.libc }}-${{ github.ref }}
