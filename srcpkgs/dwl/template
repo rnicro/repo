@@ -1,5 +1,5 @@
 pkgname=dwl
-version=0.9.1
+version=0.9.2
 revision=1
 build_style=gnu-makefile
 hostmakedepends="pkg-config wayland-devel wayland-protocols"
@@ -9,7 +9,7 @@ maintainer="rnicro <nocontact@nomail.org>"
 license="GPL-3.0-or-later, MIT, CC0-1.0"
 homepage="https://github.com/rnicro/dwl"
 distfiles="https://github.com/rnicro/dwl/archive/refs/tags/${version}.tar.gz"
-checksum=17ec00aced950acb9206e1bbb4b2d09fec315ad06704a54f80077bcf43cc1918
+checksum=ee5861de042a9a6caff347f7be3e169a7406aacd80d18ded85956506f9f1a432
 
 archs="x86_64 x86_64-musl"
 lib32disabled=yes
