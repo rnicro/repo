@@ -8,7 +8,7 @@
 | **Wi-Fi** | Intel Wireless 3165, IEEE 802.11 (`iwlwifi`, `wlp2s0`) |
 | **Ethernet** | Realtek RTL810xE Fast Ethernet, 100 Mbit/s (`r8169`, `enp3s0`) |
 | **Audio** | Intel Sunrise Point-LP HD Audio (`snd_hda_intel`) |
-| **Storage Controller** | Intel Sunrise Point-LP SATA (AHCI) (1 TB HDD) |
+| **Storage Controller** | Intel Sunrise Point-LP SATA (AHCI) (`1 TB HDD`) |
 | **USB Controller** | Intel Sunrise Point-LP USB 3.0 xHCI |
 | **Card Reader** | Realtek RTS522A PCIe Card Reader (`mmc0`) |
 | **Battery** | `LE03048XL` — 48.0 Wh (48,016 mWh), 11.4 V |
