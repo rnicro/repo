@@ -39,9 +39,9 @@ jq -e '
   and ([$jobs[] | select(.package == "helium" and .libc == "glibc")] | length == 1)
   and ([$jobs[] | select(.package == "helium" and .libc == "musl")] | length == 0)
   and ([$jobs[] | select(.package == "dwl" and .libc == "musl")] | length == 1)
-  and ([$jobs[] | select(.package == "dwl" and .libc == "glibc")] | length == 0)
+  and ([$jobs[] | select(.package == "dwl" and .libc == "glibc")] | length == 1)
   and ([$jobs[] | select(.package == "mew" and .libc == "musl")] | length == 1)
-  and ([$jobs[] | select(.package == "mew" and .libc == "glibc")] | length == 0)
+  and ([$jobs[] | select(.package == "mew" and .libc == "glibc")] | length == 1)
 ' >/dev/null <<< "$both_matrix"
 if PACKAGE_SELECTION=librewolf LIBC_SELECTION=glibc bash "$repo_root/maint/plan-build-matrix.sh" >/dev/null 2>&1; then
   echo "LibreWolf was incorrectly planned for glibc." >&2; exit 1
@@ -49,9 +49,4 @@ fi
 if PACKAGE_SELECTION=helium LIBC_SELECTION=musl bash "$repo_root/maint/plan-build-matrix.sh" >/dev/null 2>&1; then
   echo "Helium was incorrectly planned for musl." >&2; exit 1
 fi
-for package in dwl mew; do
-  if PACKAGE_SELECTION="$package" LIBC_SELECTION=glibc bash "$repo_root/maint/plan-build-matrix.sh" >/dev/null 2>&1; then
-    echo "$package was incorrectly planned for glibc." >&2; exit 1
-  fi
-done
 echo "Package manifest, README, workflow choices, template architectures, and ABI matrix are consistent."
