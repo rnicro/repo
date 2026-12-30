@@ -14,7 +14,7 @@ maintainer="rnicro <nocontact@nomail.org>"
 license="MIT"
 homepage="https://codeberg.org/sewn/mew"
 
-archs="x86_64-musl"
+archs="x86_64 x86_64-musl"
 lib32disabled=yes
 
 CFLAGS+=" -march=skylake -fno-plt -Wno-error=incompatible-pointer-types"
