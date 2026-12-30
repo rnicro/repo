@@ -11,7 +11,7 @@ homepage="https://github.com/rnicro/dwl"
 distfiles="https://github.com/rnicro/dwl/archive/refs/tags/0.9_2.tar.gz"
 checksum=5e52023a829c39a312e333aa3e66ba52486f4d953f832929fe1168da35b23853
 
-archs="x86_64-musl"
+archs="x86_64 x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -fno-plt"
 
