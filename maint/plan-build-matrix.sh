@@ -38,7 +38,7 @@ done < "$manifest"
 [[ "$selected_found" == true ]] || { echo "Unknown package selection: $package_selection" >&2; exit 2; }
 if (( ${#matrix_rows[@]} == 0 )); then
   echo "No compatible build target for $package_selection with libc selection '$libc_selection'." >&2
-  echo "LibreWolf is musl-only; Helium is glibc-only." >&2
+  echo "LibreWolf, dwl, and mew are musl-only; Helium is glibc-only." >&2
   exit 1
 fi
 json='{"include":['
