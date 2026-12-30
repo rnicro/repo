@@ -1,6 +1,6 @@
 pkgname=dwl
 version=0.9
-revision=2
+revision=3
 build_style=gnu-makefile
 hostmakedepends="pkg-config wayland-devel wayland-protocols"
 makedepends="libinput-devel libxkbcommon-devel wlroots0.20-devel"
@@ -9,7 +9,7 @@ maintainer="rnicro <nocontact@nomail.org>"
 license="GPL-3.0-or-later, MIT, CC0-1.0"
 homepage="https://github.com/rnicro/dwl"
 distfiles="https://github.com/rnicro/dwl/archive/refs/tags/0.9_2.tar.gz"
-checksum=5e52023a829c39a312e333aa3e66ba52486f4d953f832929fe1168da35b23853
+checksum=2aa30f08ad62c63b6e95929b5e6f16e7e831dfb7d09a4bfe2e00cfea27259f05
 
 archs="x86_64 x86_64-musl"
 lib32disabled=yes
