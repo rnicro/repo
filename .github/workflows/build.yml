@@ -7,9 +7,8 @@ on:
         description: Select one package or all packages
         type: choice
         required: true
-        default: none
+        default: all
         options:
-          - none
           - all
           - aria2
           - brightnessctl
@@ -32,7 +31,7 @@ on:
         description: Select the target C library ABI
         type: choice
         required: true
-        default: musl
+        default: both
         options:
           - glibc
           - musl
