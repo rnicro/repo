@@ -1,6 +1,6 @@
 pkgname=dwl
-version=0.9
-revision=3
+version=0.9.1
+revision=1
 build_style=gnu-makefile
 hostmakedepends="pkg-config wayland-devel wayland-protocols"
 makedepends="libinput-devel libxkbcommon-devel wlroots0.20-devel"
@@ -8,8 +8,8 @@ short_desc="Dynamic window manager for Wayland"
 maintainer="rnicro <nocontact@nomail.org>"
 license="GPL-3.0-or-later, MIT, CC0-1.0"
 homepage="https://github.com/rnicro/dwl"
-distfiles="https://github.com/rnicro/dwl/archive/refs/tags/0.9_2.tar.gz"
-checksum=2aa30f08ad62c63b6e95929b5e6f16e7e831dfb7d09a4bfe2e00cfea27259f05
+distfiles="https://github.com/rnicro/dwl/archive/refs/tags/${version}.tar.gz"
+checksum=17ec00aced950acb9206e1bbb4b2d09fec315ad06704a54f80077bcf43cc1918
 
 archs="x86_64 x86_64-musl"
 lib32disabled=yes
