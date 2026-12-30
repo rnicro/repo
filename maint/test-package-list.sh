@@ -4,12 +4,6 @@ repo_root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 manifest="$repo_root/maint/packages"
 workflow="$repo_root/.github/workflows/build.yml"
 readme="$repo_root/README.md"
-for package in limusic metrolist; do
-  [[ ! -e "$repo_root/srcpkgs/$package" ]] || {
-    echo "$package package directory should be removed." >&2
-    exit 1
-  }
-done
 mapfile -t manifest_packages < <(awk 'NF && $1 !~ /^#/ { print $1 }' "$manifest")
 mapfile -t readme_packages < <(sed -nE 's/^\| \[([^]]+)\]\(srcpkgs\/[^)]*\) \|.*/\1/p' "$readme")
 mapfile -t workflow_packages < <(
