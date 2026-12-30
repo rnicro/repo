@@ -17,14 +17,14 @@ These are separate browser choices for their respective libc environments; their
 | --- | --- |
 | [aria2](srcpkgs/aria2/) | Command-line download utility |
 | [brightnessctl](srcpkgs/brightnessctl/) | Brightness and LED control |
-| [dwl](srcpkgs/dwl/) | Dynamic window manager for Wayland (musl) |
+| [dwl](srcpkgs/dwl/) | Dynamic window manager for Wayland (glibc and musl) |
 | [foot](srcpkgs/foot/) | Lightweight Wayland terminal emulator |
 | [fuzzel](srcpkgs/fuzzel/) | Wayland-native application launcher and fuzzy finder |
 | [helium](srcpkgs/helium/) | Privacy-focused Chromium-based browser (glibc, prebuilt-binary) |
 | [labwc](srcpkgs/labwc/) | Wayland window-stacking compositor |
 | [librewolf](srcpkgs/librewolf/) | Privacy-focused Firefox-based browser (musl) |
 | [linux7.3](srcpkgs/linux7.3/) | Custom Linux kernel and headers |
-| [mew](srcpkgs/mew/) | Efficient dynamic menu for Wayland (musl) |
+| [mew](srcpkgs/mew/) | Efficient dynamic menu for Wayland (glibc and musl) |
 | [shoin](srcpkgs/shoin/) | Terminal Markdown editor |
 | [swayidle](srcpkgs/swayidle/) | Idle management daemon for Wayland |
 | [wawa](srcpkgs/wawa/) | Simple Wayland wallpaper setter |
