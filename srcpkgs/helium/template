@@ -1,7 +1,7 @@
 pkgname=helium
 version=0.23.4.1
 revision=1
-build_style=fetch
+# Upstream archive is prebuilt; these are runtime shared-library dependencies.
 depends="alsa-lib at-spi2-core cairo cups dbus expat glib gtk+3
  libX11 libXcomposite libXdamage libXext libXfixes libXrandr
  libdrm libxcb libxkbcommon mesa nspr nss pango xdg-utils"
