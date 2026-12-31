@@ -147,6 +147,7 @@ jobs:
             void-packages/hostdir/ccache
           key: xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ github.run_id }}-updates
           restore-keys: |
+            xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ matrix.package }}-
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
       - name: Prepare target dependency cache
@@ -242,6 +243,7 @@ jobs:
           path: void-packages/hostdir/sources
           key: xbps-sources-${{ runner.os }}-${{ matrix.package }}-${{ hashFiles(format('srcpkgs/{0}/template', matrix.package)) }}-${{ github.run_id }}
           restore-keys: |
+            xbps-sources-${{ runner.os }}-${{ matrix.package }}-${{ hashFiles(format('srcpkgs/{0}/template', matrix.package)) }}-
             xbps-sources-${{ runner.os }}-${{ matrix.package }}-
 
       - name: Restore shared XBPS package and compiler caches
@@ -251,7 +253,7 @@ jobs:
             void-packages/hostdir/repocache-*
             void-packages/hostdir/binpkgs
             void-packages/hostdir/ccache
-          key: xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ github.run_id }}-${{ matrix.package }}
+          key: xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ matrix.package }}-${{ github.run_id }}
           restore-keys: |
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
@@ -287,7 +289,7 @@ jobs:
         with:
           name: ${{ matrix.package }}-${{ matrix.libc }}
           path: dist/*.xbps
-          if-no-files-found: ignore
+          if-no-files-found: error
           compression-level: 0
           retention-days: 1
   bundle:
@@ -391,27 +393,3 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 14
-
-  cleanup:
-    name: Remove temporary build artifacts
-    if: ${{ needs.publish.result == 'success' }}
-    needs: [publish]
-    runs-on: ubuntu-24.04
-    permissions:
-      actions: write
-    steps:
-      - name: Delete intermediate ZIP artifacts
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          artifact_ids="$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select((.name | endswith("-glibc")) or (.name | endswith("-musl"))) | .id')"
-          if [[ -z "$artifact_ids" ]]; then
-            echo "No intermediate artifacts to delete."
-            exit 0
-          fi
-          while IFS= read -r artifact_id; do
-            [[ -n "$artifact_id" ]] || continue
-            gh api --method DELETE "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id"
-          done <<< "$artifact_ids"

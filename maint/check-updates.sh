@@ -108,6 +108,10 @@ if [[ "$download_cache" == true ]]; then
   XBPS_ARCH="$target_arch" XBPS_TARGET_ARCH="$target_arch" \
     xbps-install -r "$masterdir" -c "$cachedir" -C etc/xbps.d -uDy
   echo "Upgrades cached; nothing was installed."
+else
+  echo "Checking available binary dependency upgrades"
+  XBPS_ARCH="$target_arch" XBPS_TARGET_ARCH="$target_arch" \
+    xbps-install -r "$masterdir" -c "$cachedir" -C etc/xbps.d -un
 fi
 
 echo "Binary dependency check complete; package templates were not checked."
