@@ -306,10 +306,9 @@ jobs:
     timeout-minutes: 15
     permissions:
       actions: read
-      contents: write
     steps:
       - name: Download per-ABI build outputs
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: '*'
           path: dist/incoming
@@ -388,18 +387,13 @@ jobs:
           echo "Created $archive_name"
           tar -tJf "$archive_path"
 
-      - name: Publish the tar.xz as a prerelease asset
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARCHIVE_PATH: ${{ steps.bundle.outputs.archive_path }}
-          PACKAGE_SELECTION: ${{ inputs.package }}
-          LIBC_SELECTION: ${{ inputs.libc }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          title="XBPS build #${GITHUB_RUN_NUMBER}: ${PACKAGE_SELECTION} (${LIBC_SELECTION})"
-          gh release create "$tag" "$ARCHIVE_PATH" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes "One tar.xz asset containing the XBPS package outputs for this run, grouped into glibc/ and musl/ directories. Only ABIs supported by the selected packages are included." --prerelease
+      - name: Upload one unwrapped tar.xz artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.bundle.outputs.archive_path }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
 
   cleanup:
     name: Remove temporary build artifacts
@@ -415,7 +409,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          artifact_ids="$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id')"
+          artifact_ids="$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select((.name | endswith("-glibc")) or (.name | endswith("-musl"))) | .id')"
           if [[ -z "$artifact_ids" ]]; then
             echo "No temporary artifacts to delete."
             exit 0
