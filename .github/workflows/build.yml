@@ -361,6 +361,7 @@ jobs:
             matrix+="$separator$entry"
             separator=','
           done
+          matrix+=']}'
           echo "publish_matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   publish:
