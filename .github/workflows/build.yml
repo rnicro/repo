@@ -299,3 +299,128 @@ jobs:
           if-no-files-found: ignore
           compression-level: 0
           retention-days: 14
+bundle:
+    name: Bundle ${{ inputs.package }} (${{ inputs.libc }})
+    needs: [validate, prepare, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download per-ABI build outputs
+        uses: actions/download-artifact@v7
+        with:
+          pattern: '*'
+          path: dist/incoming
+          merge-multiple: true
+
+      - name: Assemble one ABI-separated tar.xz archive
+        id: bundle
+        shell: bash
+        env:
+          PACKAGE_SELECTION: ${{ inputs.package }}
+          LIBC_SELECTION: ${{ inputs.libc }}
+          TARGET_LIBCS: ${{ needs.validate.outputs.target_libcs }}
+        run: |
+          set -euo pipefail
+          staging="$RUNNER_TEMP/xbps-bundle"
+          mkdir -p "$staging"
+          shopt -s nullglob
+          files=(dist/incoming/*.xbps)
+          if (( ${#files[@]} == 0 )); then
+            echo "No XBPS package files were downloaded." >&2
+            exit 1
+          fi
+
+          glibc_count=0
+          musl_count=0
+          for package_file in "${files[@]}"; do
+            filename="${package_file##*/}"
+            case "$filename" in
+              *.x86_64-musl.xbps) abi=musl ;;
+              *.x86_64.xbps) abi=glibc ;;
+              *)
+                echo "Cannot determine ABI from package filename: $filename" >&2
+                exit 1
+                ;;
+            esac
+            mkdir -p "$staging/$abi"
+            cp -- "$package_file" "$staging/$abi/"
+            if [[ "$abi" == glibc ]]; then
+              glibc_count=$((glibc_count + 1))
+            else
+              musl_count=$((musl_count + 1))
+            fi
+          done
+
+          if [[ "$TARGET_LIBCS" == *'"glibc"'* ]] && (( glibc_count == 0 )); then
+            echo "The build matrix expected glibc packages, but none were found." >&2
+            exit 1
+          fi
+          if [[ "$TARGET_LIBCS" == *'"musl"'* ]] && (( musl_count == 0 )); then
+            echo "The build matrix expected musl packages, but none were found." >&2
+            exit 1
+          fi
+
+          {
+            printf 'Package selection: %s\n' "$PACKAGE_SELECTION"
+            printf 'Requested libc selection: %s\n' "$LIBC_SELECTION"
+            printf 'Included glibc packages: %s\n' "$glibc_count"
+            printf 'Included musl packages: %s\n' "$musl_count"
+            printf '\nXBPS binary packages are grouped by ABI directory.\n'
+          } > "$staging/README.txt"
+
+          : > "$staging/SHA256SUMS"
+          for abi_dir in glibc musl; do
+            if [[ -d "$staging/$abi_dir" ]]; then
+              (cd "$staging" && find "$abi_dir" -type f -name '*.xbps' -print0 | sort -z | xargs -0 -r sha256sum) >> "$staging/SHA256SUMS"
+            fi
+          done
+
+          archive_name="rnicro-void-${PACKAGE_SELECTION}-${LIBC_SELECTION}-${GITHUB_RUN_NUMBER}.tar.xz"
+          archive_path="$RUNNER_TEMP/$archive_name"
+          entries=(README.txt SHA256SUMS)
+          [[ -d "$staging/glibc" ]] && entries+=(glibc)
+          [[ -d "$staging/musl" ]] && entries+=(musl)
+          tar -C "$staging" -cJf "$archive_path" "${entries[@]}"
+          echo "archive_path=$archive_path" >> "$GITHUB_OUTPUT"
+          echo "Created $archive_name"
+          tar -tJf "$archive_path"
+
+      - name: Publish the tar.xz as a prerelease asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_PATH: ${{ steps.bundle.outputs.archive_path }}
+          PACKAGE_SELECTION: ${{ inputs.package }}
+          LIBC_SELECTION: ${{ inputs.libc }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          title="XBPS build #${GITHUB_RUN_NUMBER}: ${PACKAGE_SELECTION} (${LIBC_SELECTION})"
+          gh release create "$tag" "$ARCHIVE_PATH" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes "One tar.xz asset containing the XBPS package outputs for this run, grouped into glibc/ and musl/ directories. Only ABIs supported by the selected packages are included." --prerelease
+
+  cleanup:
+    name: Remove temporary build artifacts
+    if: ${{ always() && needs.bundle.result == 'success' }}
+    needs: [bundle]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Delete intermediate per-job artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact_ids="$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id')"
+          if [[ -z "$artifact_ids" ]]; then
+            echo "No temporary artifacts to delete."
+            exit 0
+          fi
+          while IFS= read -r artifact_id; do
+            [[ -n "$artifact_id" ]] || continue
+            gh api --method DELETE "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id"
+          done <<< "$artifact_ids"
