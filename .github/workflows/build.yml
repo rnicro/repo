@@ -291,42 +291,46 @@ jobs:
           compression-level: 0
           retention-days: 1
   bundle:
-    name: Bundle ${{ inputs.package }} (${{ inputs.libc }})
+    name: Prepare raw package uploads
     needs: [validate, prepare, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      actions: write
+      actions: read
+    outputs:
+      publish_matrix: ${{ steps.packages.outputs.publish_matrix }}
     steps:
-      - name: Download per-ABI build outputs
+      - name: Download build outputs
         uses: actions/download-artifact@v8
         with:
           pattern: '*'
           path: dist/incoming
-          merge-multiple: true
 
-      - name: Assemble flat tar.xz archive with package checksums
-        id: bundle
+      - name: Generate checksums and upload matrix
+        id: packages
         shell: bash
         env:
-          PACKAGE_SELECTION: ${{ inputs.package }}
-          LIBC_SELECTION: ${{ inputs.libc }}
           TARGET_LIBCS: ${{ needs.validate.outputs.target_libcs }}
         run: |
           set -euo pipefail
-          staging="$RUNNER_TEMP/xbps-bundle"
-          mkdir -p "$staging"
-          shopt -s nullglob
-          files=(dist/incoming/*.xbps)
-          if (( ${#files[@]} == 0 )); then
-            echo "No XBPS package files were downloaded." >&2
-            exit 1
-          fi
+          mkdir -p dist/incoming
+          : > dist/incoming/SHA256SUMS
 
           glibc_count=0
           musl_count=0
-          for package_file in "${files[@]}"; do
+          declare -A seen=()
+          package_entries=()
+          while IFS= read -r -d '' package_file; do
             filename="${package_file##*/}"
+            artifact="${package_file#dist/incoming/}"
+            artifact="${artifact%%/*}"
+
+            if [[ -n "${seen[$filename]:-}" ]]; then
+              echo "Duplicate XBPS filename across build artifacts: $filename" >&2
+              exit 1
+            fi
+            seen[$filename]=1
+
             case "$filename" in
               *.x86_64-musl.xbps) musl_count=$((musl_count + 1)) ;;
               *.x86_64.xbps) glibc_count=$((glibc_count + 1)) ;;
@@ -335,9 +339,15 @@ jobs:
                 exit 1
                 ;;
             esac
-            cp -- "$package_file" "$staging/$filename"
-          done
 
+            sha256sum -- "$package_file" | awk -v name="$filename" '{ print $1 "  " name }' >> dist/incoming/SHA256SUMS
+            package_entries+=("$(jq -cn --arg file "$filename" --arg artifact "$artifact" '{file:$file,artifact:$artifact}')")
+          done < <(find dist/incoming -mindepth 2 -maxdepth 2 -type f -name '*.xbps' -print0 | sort -z)
+
+          if (( ${#package_entries[@]} == 0 )); then
+            echo "No XBPS package files were downloaded." >&2
+            exit 1
+          fi
           if [[ "$TARGET_LIBCS" == *'"glibc"'* ]] && (( glibc_count == 0 )); then
             echo "The build matrix expected glibc packages, but none were found." >&2
             exit 1
@@ -347,41 +357,57 @@ jobs:
             exit 1
           fi
 
-          (
-            cd "$staging"
-            sha256sum -- *.xbps > SHA256SUMS
-          )
+          matrix='{"include":['
+          separator=''
+          for entry in "${package_entries[@]}"; do
+            matrix+="$separator$entry"
+            separator=','
+          done
+          checksum_entry="$(jq -cn '{file:"SHA256SUMS",artifact:"checksums"}')"
+          matrix+="$separator$checksum_entry]}"
+          echo "publish_matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "Prepared $((glibc_count + musl_count)) package files ($glibc_count glibc, $musl_count musl) plus SHA256SUMS."
+          cat dist/incoming/SHA256SUMS
 
-          archive_name="rnicro-void-${PACKAGE_SELECTION}-${LIBC_SELECTION}-${GITHUB_RUN_NUMBER}.tar.xz"
-          archive_path="$RUNNER_TEMP/$archive_name"
-          (
-            cd "$staging"
-            tar -cJf "$archive_path" -- *.xbps SHA256SUMS
-          )
-          echo "archive_path=$archive_path" >> "$GITHUB_OUTPUT"
-          echo "Created $archive_name with $((glibc_count + musl_count)) packages ($glibc_count glibc, $musl_count musl)"
-          tar -tJf "$archive_path"
-
-      - name: Upload one unwrapped tar.xz artifact
+      - name: Upload checksum manifest for raw publishing
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ steps.bundle.outputs.archive_path }}
+          name: checksums
+          path: dist/incoming/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    name: Upload ${{ matrix.file }}
+    needs: [bundle]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.bundle.outputs.publish_matrix) }}
+    steps:
+      - name: Download package build output
+        if: ${{ matrix.file != 'SHA256SUMS' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/incoming
+          merge-multiple: true
+
+      - name: Download checksum manifest
+        if: ${{ matrix.file == 'SHA256SUMS' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: checksums
+          path: dist/incoming
+          merge-multiple: true
+
+      - name: Upload raw file
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/incoming/${{ matrix.file }}
           archive: false
           if-no-files-found: error
           retention-days: 14
-      - name: Delete intermediate per-job artifacts
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          artifact_ids="$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select((.name | endswith("-glibc")) or (.name | endswith("-musl"))) | .id')"
-          if [[ -z "$artifact_ids" ]]; then
-            echo "No temporary artifacts to delete."
-            exit 0
-          fi
-          while IFS= read -r artifact_id; do
-            [[ -n "$artifact_id" ]] || continue
-            gh api --method DELETE "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id"
-          done <<< "$artifact_ids"
-
