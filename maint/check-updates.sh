@@ -99,15 +99,15 @@ echo "Refreshing repository indexes"
 XBPS_ARCH="$target_arch" XBPS_TARGET_ARCH="$target_arch" \
   xbps-install -r "$masterdir" -c "$cachedir" -C etc/xbps.d -Sy
 
-echo "Checking available binary dependency upgrades"
-XBPS_ARCH="$target_arch" XBPS_TARGET_ARCH="$target_arch" \
-  xbps-install -r "$masterdir" -c "$cachedir" -C etc/xbps.d -un
-
 if [[ "$download_cache" == true ]]; then
   echo "Downloading available upgrades to repocache"
   XBPS_ARCH="$target_arch" XBPS_TARGET_ARCH="$target_arch" \
     xbps-install -r "$masterdir" -c "$cachedir" -C etc/xbps.d -uDy
   echo "Upgrades cached; nothing was installed."
+else
+  echo "Checking available binary dependency upgrades"
+  XBPS_ARCH="$target_arch" XBPS_TARGET_ARCH="$target_arch" \
+    xbps-install -r "$masterdir" -c "$cachedir" -C etc/xbps.d -un
 fi
 
-echo "Binary dependency check complete; package templates were not checked."
+echo "Binary dependency preparation complete; package templates were not checked."

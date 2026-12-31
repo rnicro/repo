@@ -58,13 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          while IFS= read -r -d '' file; do
-            if head -n 1 "$file" | grep -q 'bash'; then
-              bash -n "$file"
-            else
-              sh -n "$file"
-            fi
-          done < <(find maint -type f -name '*.sh' -print0)
+          find maint -type f -name '*.sh' -exec bash -n {} +
           find srcpkgs -type f -name template -exec bash -n {} +
 
       - name: Plan package and ABI matrix
@@ -85,7 +79,6 @@ jobs:
 
   prepare:
     name: Prepare ${{ matrix.libc }} build environment
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != 'none' }}
     needs: validate
     strategy:
       fail-fast: false
@@ -175,11 +168,10 @@ jobs:
           path: dist/wlroots0.20-*.${{ env.XBPS_TARGET_ARCH }}.xbps
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
+          retention-days: 2
 
   build:
     name: Build ${{ matrix.package }} (${{ matrix.libc }})
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != 'none' }}
     needs: [validate, prepare]
     strategy:
       fail-fast: false
@@ -250,6 +242,7 @@ jobs:
           path: void-packages/hostdir/sources
           key: xbps-sources-${{ runner.os }}-${{ matrix.package }}-${{ hashFiles(format('srcpkgs/{0}/template', matrix.package)) }}-${{ github.run_id }}
           restore-keys: |
+            xbps-sources-${{ runner.os }}-${{ matrix.package }}-${{ hashFiles(format('srcpkgs/{0}/template', matrix.package)) }}-
             xbps-sources-${{ runner.os }}-${{ matrix.package }}-
 
       - name: Restore shared XBPS package and compiler caches
@@ -259,8 +252,9 @@ jobs:
             void-packages/hostdir/repocache-*
             void-packages/hostdir/binpkgs
             void-packages/hostdir/ccache
-          key: xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ github.run_id }}-${{ matrix.package }}
+          key: xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ matrix.package }}-${{ github.run_id }}
           restore-keys: |
+            xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-${{ matrix.package }}-
             xbps-shared-${{ runner.os }}-${{ env.XBPS_TARGET_ARCH }}-${{ steps.void-revision.outputs.commit }}-
 
       - name: Restore package-scoped Rust cache
@@ -291,11 +285,111 @@ jobs:
 
       # Avoid uploading stale packages from the shared cache.
       - name: Upload compiled XBPS packages
-        if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.package }}-${{ matrix.libc }}
           path: dist/*.xbps
-          if-no-files-found: ignore
+          if-no-files-found: error
           compression-level: 0
+          retention-days: 1
+  bundle:
+    name: Prepare raw package uploads
+    needs: [validate, prepare, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+    outputs:
+      publish_matrix: ${{ steps.packages.outputs.publish_matrix }}
+    steps:
+      - name: Download build outputs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: '*'
+          path: dist/incoming
+
+      - name: Collect package upload matrix
+        id: packages
+        shell: bash
+        env:
+          TARGET_LIBCS: ${{ needs.validate.outputs.target_libcs }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/incoming
+
+          glibc_count=0
+          musl_count=0
+          declare -A seen=()
+          package_entries=()
+          while IFS= read -r -d '' package_file; do
+            filename="${package_file##*/}"
+            artifact="${package_file#dist/incoming/}"
+            artifact="${artifact%%/*}"
+
+            if [[ -n "${seen[$filename]:-}" ]]; then
+              echo "Duplicate XBPS filename across build artifacts: $filename" >&2
+              exit 1
+            fi
+            seen[$filename]=1
+
+            case "$filename" in
+              *.x86_64-musl.xbps) musl_count=$((musl_count + 1)) ;;
+              *.x86_64.xbps) glibc_count=$((glibc_count + 1)) ;;
+              *)
+                echo "Cannot determine ABI from package filename: $filename" >&2
+                exit 1
+                ;;
+            esac
+
+            package_entries+=("$(jq -cn --arg file "$filename" --arg artifact "$artifact" '{file:$file,artifact:$artifact}')")
+          done < <(find dist/incoming -mindepth 2 -maxdepth 2 -type f -name '*.xbps' -print0 | sort -z)
+
+          if (( ${#package_entries[@]} == 0 )); then
+            echo "No XBPS package files were downloaded." >&2
+            exit 1
+          fi
+          if [[ "$TARGET_LIBCS" == *'"glibc"'* ]] && (( glibc_count == 0 )); then
+            echo "The build matrix expected glibc packages, but none were found." >&2
+            exit 1
+          fi
+          if [[ "$TARGET_LIBCS" == *'"musl"'* ]] && (( musl_count == 0 )); then
+            echo "The build matrix expected musl packages, but none were found." >&2
+            exit 1
+          fi
+
+          matrix='{"include":['
+          separator=''
+          for entry in "${package_entries[@]}"; do
+            matrix+="$separator$entry"
+            separator=','
+          done
+          matrix+=']}'
+          echo "publish_matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Upload ${{ matrix.file }}
+    needs: [bundle]
+    permissions:
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.bundle.outputs.publish_matrix) }}
+    steps:
+      - name: Download package build output
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/incoming
+          merge-multiple: true
+
+      - name: Upload raw XBPS package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.file }}
+          path: dist/incoming/${{ matrix.file }}
+          archive: false
+          if-no-files-found: error
           retention-days: 14

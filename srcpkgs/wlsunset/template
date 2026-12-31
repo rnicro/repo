@@ -4,7 +4,7 @@ revision=1
 build_style=meson
 configure_args="-Doptimization=2 -Db_lto=true"
 hostmakedepends="pkg-config scdoc wayland-devel"
-makedepends="pkg-config wayland-devel wayland-protocols"
+makedepends="wayland-devel wayland-protocols"
 short_desc="Day/night gamma adjustments for Wayland compositors"
 maintainer="rnicro <nocontact@nomail.org>"
 license="MIT"

@@ -23,7 +23,19 @@ do_fetch() {
 	rm -rf -- "${wrksrc}"
 	git init "${wrksrc}"
 	git -C "${wrksrc}" remote add origin https://codeberg.org/sewn/mew.git
-	git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"
+	local attempt delay
+	for attempt in 1 2 3; do
+		if git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"; then
+			break
+		fi
+		if [ "$attempt" -eq 5 ]; then
+			echo "Failed to fetch mew source after 3 attempts." >&2
+			return 1
+		fi
+		delay=$((2 * (2 ** (attempt - 1))))
+		echo "Source fetch failed; retrying in ${delay}s (attempt $((attempt + 1))/5)..." >&2
+		sleep "$delay"
+	done
 	git -C "${wrksrc}" checkout --detach FETCH_HEAD
 	test "$(git -C "${wrksrc}" rev-parse HEAD)" = "${_commit}"
 }
