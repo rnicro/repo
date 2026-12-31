@@ -306,7 +306,7 @@ jobs:
           pattern: '*'
           path: dist/incoming
 
-      - name: Generate checksums and upload matrix
+      - name: Collect package upload matrix
         id: packages
         shell: bash
         env:
@@ -314,7 +314,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist/incoming
-          : > dist/incoming/SHA256SUMS
 
           glibc_count=0
           musl_count=0
@@ -340,7 +339,6 @@ jobs:
                 ;;
             esac
 
-            sha256sum -- "$package_file" | awk -v name="$filename" '{ print $1 "  " name }' >> dist/incoming/SHA256SUMS
             package_entries+=("$(jq -cn --arg file "$filename" --arg artifact "$artifact" '{file:$file,artifact:$artifact}')")
           done < <(find dist/incoming -mindepth 2 -maxdepth 2 -type f -name '*.xbps' -print0 | sort -z)
 
@@ -363,20 +361,7 @@ jobs:
             matrix+="$separator$entry"
             separator=','
           done
-          checksum_entry="$(jq -cn '{file:"SHA256SUMS",artifact:"checksums"}')"
-          matrix+="$separator$checksum_entry]}"
           echo "publish_matrix=$matrix" >> "$GITHUB_OUTPUT"
-          echo "Prepared $((glibc_count + musl_count)) package files ($glibc_count glibc, $musl_count musl) plus SHA256SUMS."
-          cat dist/incoming/SHA256SUMS
-
-      - name: Upload checksum manifest for raw publishing
-        uses: actions/upload-artifact@v7
-        with:
-          name: checksums
-          path: dist/incoming/SHA256SUMS
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
 
   publish:
     name: Upload ${{ matrix.file }}
@@ -391,24 +376,16 @@ jobs:
       matrix: ${{ fromJSON(needs.bundle.outputs.publish_matrix) }}
     steps:
       - name: Download package build output
-        if: ${{ matrix.file != 'SHA256SUMS' }}
         uses: actions/download-artifact@v8
         with:
           name: ${{ matrix.artifact }}
           path: dist/incoming
           merge-multiple: true
 
-      - name: Download checksum manifest
-        if: ${{ matrix.file == 'SHA256SUMS' }}
-        uses: actions/download-artifact@v8
-        with:
-          name: checksums
-          path: dist/incoming
-          merge-multiple: true
-
-      - name: Upload raw file
+      - name: Upload raw XBPS package
         uses: actions/upload-artifact@v7
         with:
+          name: ${{ matrix.file }}
           path: dist/incoming/${{ matrix.file }}
           archive: false
           if-no-files-found: error
@@ -428,7 +405,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          artifact_ids="$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "checksums" or (.name | endswith("-glibc")) or (.name | endswith("-musl"))) | .id')"
+          artifact_ids="$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select((.name | endswith("-glibc")) or (.name | endswith("-musl"))) | .id')"
           if [[ -z "$artifact_ids" ]]; then
             echo "No intermediate artifacts to delete."
             exit 0
