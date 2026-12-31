@@ -363,7 +363,10 @@ jobs:
 
           archive_name="rnicro-void-${PACKAGE_SELECTION}-${LIBC_SELECTION}-${GITHUB_RUN_NUMBER}.tar.xz"
           archive_path="$RUNNER_TEMP/$archive_name"
-          tar -C "$staging" -cJf "$archive_path" -- *. 2>/dev/null
+          (
+            cd "$staging"
+            tar -cJf "$archive_path" -- *.xbps SHA256SUMS
+          )
           echo "archive_path=$archive_path" >> "$GITHUB_OUTPUT"
           echo "Created $archive_name with $((glibc_count + musl_count)) packages ($glibc_count glibc, $musl_count musl)"
           tar -tJf "$archive_path"
