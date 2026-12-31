@@ -21,15 +21,15 @@ do_fetch() {
 	git init "${wrksrc}"
 	git -C "${wrksrc}" remote add origin https://codeberg.org/sewn/wlock.git
 	local attempt delay
-	for attempt in 1 2 3 4 5; do
+	for attempt in 1 2 3; do
 		if git -C "${wrksrc}" fetch --depth=1 origin "${_commit}"; then
 			break
 		fi
 		if [ "$attempt" -eq 5 ]; then
-			echo "Failed to fetch wlock source after 5 attempts." >&2
+			echo "Failed to fetch wlock source after 3 attempts." >&2
 			return 1
 		fi
-		delay=$((5 * (2 ** (attempt - 1))))
+		delay=$((2 * (2 ** (attempt - 1))))
 		echo "wlock source fetch failed; retrying in ${delay}s (attempt $((attempt + 1))/5)..." >&2
 		sleep "$delay"
 	done
