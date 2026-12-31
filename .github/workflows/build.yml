@@ -381,6 +381,8 @@ jobs:
   publish:
     name: Upload ${{ matrix.file }}
     needs: [bundle]
+    permissions:
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -411,3 +413,27 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 14
+
+  cleanup:
+    name: Remove temporary build artifacts
+    if: ${{ needs.publish.result == 'success' }}
+    needs: [publish]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Delete intermediate ZIP artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact_ids="$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "checksums" or (.name | endswith("-glibc")) or (.name | endswith("-musl"))) | .id')"
+          if [[ -z "$artifact_ids" ]]; then
+            echo "No intermediate artifacts to delete."
+            exit 0
+          fi
+          while IFS= read -r artifact_id; do
+            [[ -n "$artifact_id" ]] || continue
+            gh api --method DELETE "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id"
+          done <<< "$artifact_ids"
