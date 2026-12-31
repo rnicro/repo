@@ -18,7 +18,19 @@ do_fetch() {
 	rm -rf -- "${wrksrc}"
 	git init "${wrksrc}"
 	git -C "${wrksrc}" remote add origin https://github.com/nol00p/Shoin.git
-	git -C "${wrksrc}" fetch --depth=1 origin "refs/tags/${_tag}:refs/tags/${_tag}"
+	local attempt delay
+	for attempt in 1 2 3 4 5; do
+		if git -C "${wrksrc}" fetch --depth=1 origin "refs/tags/${_tag}:refs/tags/${_tag}"; then
+			break
+		fi
+		if [ "$attempt" -eq 5 ]; then
+			echo "Failed to fetch shoin source after 5 attempts." >&2
+			return 1
+		fi
+		delay=$((5 * (2 ** (attempt - 1))))
+		echo "Source fetch failed; retrying in ${delay}s (attempt $((attempt + 1))/5)..." >&2
+		sleep "$delay"
+	done
 	git -C "${wrksrc}" checkout --detach "${_tag}"
 	test "$(git -C "${wrksrc}" describe --tags --exact-match HEAD)" = "${_tag}"
 }
