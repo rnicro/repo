@@ -30,7 +30,7 @@ All packages are built for both libc, though the browser packages intentionally 
 
 ## Build downloads
 
-Run the **Build Void packages** workflow and select a package set and libc target. A successful run uploads one raw `.tar.xz` workflow artifact without ZIP wrapping; download it from the run's **Artifacts** section. All selected `.xbps` packages are stored together at the archive root, regardless of ABI. Choosing **both** includes both glibc and musl builds in that same archive. The archive contains only the package files and a `SHA256SUMS` manifest with an individual SHA-256 checksum for every `.xbps` file.
+Run the **Build Void packages** workflow and select a package set and libc target. A successful run uploads one raw `.tar.xz` workflow artifact without ZIP wrapping; download it from the run's **Artifacts** section. All selected `.xbps` packages are stored together at the archive root, regardless of ABI. Choosing **both** includes both glibc and musl builds in that same archive. The archive contains only the `.xbps` files and `SHA256SUMS`, which lists an individual SHA-256 checksum for every package file. No README file is included in the archive.
 
 ## Target
 
