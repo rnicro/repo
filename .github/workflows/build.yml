@@ -168,7 +168,7 @@ jobs:
           path: dist/wlroots0.20-*.${{ env.XBPS_TARGET_ARCH }}.xbps
           if-no-files-found: error
           compression-level: 0
-          retention-days: 1
+          retention-days: 2
 
   build:
     name: Build ${{ matrix.package }} (${{ matrix.libc }})
