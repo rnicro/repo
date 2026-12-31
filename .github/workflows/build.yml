@@ -314,7 +314,7 @@ jobs:
           path: dist/incoming
           merge-multiple: true
 
-      - name: Assemble one ABI-separated tar.xz archive
+      - name: Assemble flat tar.xz archive with package checksums
         id: bundle
         shell: bash
         env:
@@ -337,20 +337,14 @@ jobs:
           for package_file in "${files[@]}"; do
             filename="${package_file##*/}"
             case "$filename" in
-              *.x86_64-musl.xbps) abi=musl ;;
-              *.x86_64.xbps) abi=glibc ;;
+              *.x86_64-musl.xbps) musl_count=$((musl_count + 1)) ;;
+              *.x86_64.xbps) glibc_count=$((glibc_count + 1)) ;;
               *)
                 echo "Cannot determine ABI from package filename: $filename" >&2
                 exit 1
                 ;;
             esac
-            mkdir -p "$staging/$abi"
-            cp -- "$package_file" "$staging/$abi/"
-            if [[ "$abi" == glibc ]]; then
-              glibc_count=$((glibc_count + 1))
-            else
-              musl_count=$((musl_count + 1))
-            fi
+            cp -- "$package_file" "$staging/$filename"
           done
 
           if [[ "$TARGET_LIBCS" == *'"glibc"'* ]] && (( glibc_count == 0 )); then
@@ -362,29 +356,16 @@ jobs:
             exit 1
           fi
 
-          {
-            printf 'Package selection: %s\n' "$PACKAGE_SELECTION"
-            printf 'Requested libc selection: %s\n' "$LIBC_SELECTION"
-            printf 'Included glibc packages: %s\n' "$glibc_count"
-            printf 'Included musl packages: %s\n' "$musl_count"
-            printf '\nXBPS binary packages are grouped by ABI directory.\n'
-          } > "$staging/README.txt"
-
-          : > "$staging/SHA256SUMS"
-          for abi_dir in glibc musl; do
-            if [[ -d "$staging/$abi_dir" ]]; then
-              (cd "$staging" && find "$abi_dir" -type f -name '*.xbps' -print0 | sort -z | xargs -0 -r sha256sum) >> "$staging/SHA256SUMS"
-            fi
-          done
+          (
+            cd "$staging"
+            sha256sum -- *.xbps > SHA256SUMS
+          )
 
           archive_name="rnicro-void-${PACKAGE_SELECTION}-${LIBC_SELECTION}-${GITHUB_RUN_NUMBER}.tar.xz"
           archive_path="$RUNNER_TEMP/$archive_name"
-          entries=(README.txt SHA256SUMS)
-          [[ -d "$staging/glibc" ]] && entries+=(glibc)
-          [[ -d "$staging/musl" ]] && entries+=(musl)
-          tar -C "$staging" -cJf "$archive_path" "${entries[@]}"
+          tar -C "$staging" -cJf "$archive_path" -- *. 2>/dev/null
           echo "archive_path=$archive_path" >> "$GITHUB_OUTPUT"
-          echo "Created $archive_name"
+          echo "Created $archive_name with $((glibc_count + musl_count)) packages ($glibc_count glibc, $musl_count musl)"
           tar -tJf "$archive_path"
 
       - name: Upload one unwrapped tar.xz artifact
