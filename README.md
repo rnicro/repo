@@ -28,6 +28,10 @@ All packages are built for both libc, though the browser packages intentionally 
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
 | [yambar](srcpkgs/yambar/) | Modular Wayland status panel |
 
+## Build downloads
+
+Run the **Build Void packages** workflow and select a package set and libc target. A successful run publishes one `.tar.xz` asset in a GitHub prerelease. The archive groups XBPS packages under `glibc/` and `musl/`; choosing **both** places the outputs for both supported ABIs in the same archive. Packages restricted to one ABI appear only under that ABI directory. A `README.txt` and `SHA256SUMS` are included inside the archive.
+
 ## Target
 
 Source-built packages use `-march=skylake` where supported. The custom `linux7.3` kernel configuration and system tuning target the Intel Core i3-6100U (Skylake).
