@@ -28,12 +28,8 @@ Most packages are built for both C library ABIs. The browser packages intentiona
 | [wlsunset](srcpkgs/wlsunset/) | Wayland colour-temperature utility |
 | [yambar](srcpkgs/yambar/) | Modular Wayland status panel |
 
-## Build downloads
-
-Run the **Build Void packages** workflow and select a package set and libc target. Each selected `.xbps` package is uploaded as its own raw workflow artifact, without ZIP or tar wrapping. Choosing both uploads both glibc and musl package files.
-
 ## Target
 
-Source-built packages use `-march=skylake` where supported. The custom `linux7.3` kernel configuration and system tuning target the Intel Core i3-6100U (Skylake).
+Source-built packages use `-march=skylake` where supported. The custom `linux7.3` kernel configuration and system tuning target the *target device*.
 
 See the [device profile](docs/target-device.md) for hardware-specific details.
