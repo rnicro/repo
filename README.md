@@ -30,7 +30,7 @@ Most packages are built for both C library ABIs. The browser packages intentiona
 
 ## Build downloads
 
-Run the **Build Void packages** workflow and select a package set and libc target. Each selected .xbps file and the SHA256SUMS manifest is uploaded as its own raw workflow artifact, without ZIP or tar wrapping. Choosing both uploads both glibc and musl package files. The checksum manifest lists an individual SHA-256 checksum for every .xbps file.
+Run the **Build Void packages** workflow and select a package set and libc target. Each selected `.xbps` package is uploaded as its own raw workflow artifact, without ZIP or tar wrapping. Choosing both uploads both glibc and musl package files.
 
 ## Target
 
