@@ -12,7 +12,11 @@ homepage="https://github.com/swaywm/swayidle"
 changelog="https://github.com/swaywm/swayidle/releases"
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz"
 checksum=846372a151e9f65bbc50e86d600fc7d7f9e494c3e2fcbc23b4d1ead9a13bcd1e
+
 archs="x86_64 x86_64-musl"
 lib32disabled=yes
 CFLAGS+=" -march=skylake -fno-plt"
-post_install() { vlicense LICENSE; }
+
+post_install() {
+	vlicense LICENSE
+}
